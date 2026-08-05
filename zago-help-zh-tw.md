@@ -350,11 +350,20 @@ MAKE "w 20
 BOX :w 4 ROUND
 ```
 
-#### 2. 重複執行 (`REPEAT` 與 `FOREACH`)
+#### 2. 重複執行與清單走訪 (`REPEAT` 與 `FOREACH`)
+
+在迴圈或走訪清單時，zago 提供幾個方便的內建記號，讓您不用手動管理計數器：
+
+- **`:#`（或 `:repcount`）**：在 `REPEAT` 迴圈中，**`:#`** 代表目前的「迴圈次數」（從 1 開始，如 1, 2, 3...）。
+  - `REPEAT 5 [ TYPE :# TYPE ". Item " ]` $\rightarrow$ 在檔案中自動打出 `1. Item 2. Item 3. Item 4. Item 5. Item `
+- **`?`（或 `?1`）**：在 `FOREACH` 或 `MAP` 走訪清單時，**`?`** 代表「目前走訪到的這項內容」。
+  - `FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]` $\rightarrow$ 依序印出 Alice, Bob, Charlie 的方框
+- **多變數模板記號 `?1`, `?2`, `?3`**：當處理雙變數運算（如 `REDUCE` 累加）或多組清單組合（如 `CROSSMAP` 組合）時，**`?1`** 代表第 1 個元素或累加值，**`?2`** 代表第 2 個元素，以此類推。
+  - `SHOW REDUCE [?1 + ?2] [1 2 3 4]` $\rightarrow$ 底部狀態列顯示 `10`（`?1` 為目前累加值，`?2` 為下一個數值）
 
 ```logo
-# 連續繪製 5 個連線框
-REPEAT 5 [ BOX 10 3 LINE 4 ]
+# 印出 1 ~ 3 的編號清單
+REPEAT 3 [ TYPE :# TYPE ". " TYPE "Item" NL ]
 
 # 走訪清單繪製方框
 FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]

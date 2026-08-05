@@ -104,7 +104,7 @@ zago 提供簡繁轉換、拉丁轉日文假名等轉換功能。在使用 Shift
 在 ESC 命令列上，也有文字轉換相關命令，像是輸入
 
 - `type tohans 繁體中文` 就會出「繁体中文」
-- `type tohiragana` 就會出現「さくら」
+- `type tohiragana sakura` 就會出現「さくら」
 
 打這些指令感覺很花時間，不過，可以先打 to，按下 tab，就會自動補齊命令，然後移動到最前面打個 type 即可。
 
@@ -123,6 +123,8 @@ zago 提供簡繁轉換、拉丁轉日文假名等轉換功能。在使用 Shift
 編輯 Markdown 檔案時。按下 `Meta + \`，就會顯示這份檔案的所有標題的列表，在任何標題上按下 Enter，就會跳到該標題所在的位置。
 
 ### 插入 Mermaid 範本
+
+![插入 Mermaid 範本](vhs/mermaid.gif)
 
 在 Markdown 檔案中，我們常需要插入一段 Mermaid 或是 PlantUML 圖表，雖然 Mermaid 與 PlantUML 的語法簡單，但是這種格式的開頭的一些標示，卻很難記住。如果在寫 Markdown 時，建立了一段 code block（輸入 ```），再按下 F1 叫出選單，就可以選擇一些常用的 Mermaid 與 PlantUML 範本。
 

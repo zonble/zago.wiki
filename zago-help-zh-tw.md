@@ -308,7 +308,7 @@ include "/opt/homebrew/share/nano/*.nanorc"
 - **`set lang zh_TW / en`**：設定介面顯示語言。
 - **`set spell-language en_US`**：設定拼字檢查預設語系。
 
-## 快捷繪圖與自動化命令 (Editor LOGO)
+## 進階：快捷繪圖與自動化命令
 
 除了手動按方向鍵畫圖外，`zago` 內建了一套直覺的文字排版與繪圖命令。您不需要任何程式設計背景，這些命令讀起來就像是自然的編輯動作：在前面提到，您可以輸入 `BOX`、`LINE` 等命令，其實就是在寫程式！
 
@@ -391,7 +391,9 @@ REPEAT 3 [ TYPE :# TYPE ". " TYPE "Item" NL ]
 FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]
 ```
 
-#### 自訂組合巨集 (`TO ... END`)
+#### 自訂組合巨集與遞迴呼叫 (`TO ... END`)
+
+您可以使用 `TO 名稱 :參數1 :參數2 ... END` 來自訂組合巨集。巨集內還**支援程序遞迴呼叫 (Recursion)**，可以呼叫自身來處理階層樹狀排版或遞迴運算：
 
 ```logo
 TO CONNECT_BOXES :title1 :title2
@@ -406,6 +408,19 @@ END
 
 # 執行自訂巨集
 CONNECT_BOXES "Client" "Server"
+```
+
+##### 遞迴呼叫範例 (Recursion)
+自訂程序可以使用 `OUTPUT` 回傳數值，或使用 `STOP` 中斷執行，輕鬆寫出遞迴邏輯：
+
+```logo
+# 遞迴計算階乘 (Factorial)
+TO FACTORIAL :n
+  IF :n <= 1 [ OUTPUT 1 ]
+  OUTPUT :n * FACTORIAL (:n - 1)
+END
+
+SHOW FACTORIAL 5    ; 底部狀態列顯示 120
 ```
 
 ## 進階 .zegorc 設定
@@ -607,7 +622,7 @@ WHILE [ :i <= 5 ] [
   ```
 
 > [!NOTE]
-> 為了避免無窮迴圈造成編輯器卡死，`zago` 的所有迴圈皆設有 **10,000 次最大執行次數限制**。若超過限制，編輯器會安全終止迴圈並在狀態列發出提示。
+> 為了避免無窮迴圈與遞迴炸堆疊造成編輯器卡死，`zago` 的所有迴圈設有 **10,000 次最大執行次數限制**，程序遞迴呼叫 (Procedure Recursion) 也設有 **256 層最大呼叫深度限制**。若超過限制，編輯器會安全終止並在狀態列發出警示。
 
 
 ### 系統與日期時間查詢

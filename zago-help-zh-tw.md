@@ -41,12 +41,12 @@ zago
 - 在畫布模式中，您可以按住 `Shuft + 上下左右` 方向鍵，就可以畫出文字圖表用的框線。您可以在 F1 選單中，挑選目前想要使用的框線樣式。
 - 如果按住 `Ctrl + Shift + 上下左右`方向鍵，就會畫出有箭頭的框線。在一些 Ascii 圖表中，可能會用 `<` 或 `>` 代表箭頭，其實只要直接用鍵盤輸入大於小於就好。
 
-> [!TIP] 
+> [!TIP]
 > 在 Windows Terminal 下，Ctrl + Shift 加上上下按鍵，可能會被當成 Windows Terminal 自己的快速鍵，可以在 Settings -> Actions 關閉預設的快速鍵設定
 
 - 在畫布模式下，就沒有用 `Shift + 左右` 選擇文字的功能，而是可以選擇方形的區塊—您可以用區塊包起一段文字圖表，去另外一個地方貼上。方法是：先用 `Ctrl + ^` 開始區塊的起點，移動游標後，去另一個地方再按一下 `Ctrl + ^` 設定終點。就可以用 `Ctrl + K`，剪下這一段內容，然後用 `Ctrl + U` 貼上。
 
-> [!TIP] 
+> [!TIP]
 > 在 Windows Terminal 下，Ctrl + ^ 可能又被當做 Windows Terminal 的按鍵了。您可以改按 Meta + B 來設定選擇區塊。
 
 ### 快速繪圖命令
@@ -221,9 +221,175 @@ zago 也支援 Markdown 的表格編輯，像是在這段文字中：
 | Just | another | Table |       |
 ```
 
+---
 
-## 快速繪圖命令
+## .zagorc 設定檔
 
-## .zagorc
+`zago` 支援使用設定檔來自訂編輯器行為、預設模式、快速鍵綁定以及啟動巨集。`zago` 會依序讀取兩個位置的設定檔：
+
+1. **`~/.zagorc`**：使用者全域設定檔。
+2. **`./.zagorc`**：專案目錄內的區域設定檔（會覆蓋全域設定）。
+
+### 產生預設設定檔
+
+您可以在終端機執行以下命令，自動在 `~/.zagorc` 產生帶有詳細註解的預設範本：
+
+```shell
+zago --init
+```
+
+或是指定安裝在專案目錄：
+
+```shell
+zago --init ./.zagorc
+```
+
+### 設定指令語法
+
+設定檔採用類似 GNU Nano 的簡潔行導向語法：
+
+```nanorc
+# 編輯器選項設定
+set tabsize 4
+set tabstospaces
+set wrap 80
+set canvas-mode on
+set trim-trailing-whitespace on
+set lang zh_TW
+set spell-language en_US
+
+# 載入額外 Nano 語法高亮檔
+include "/opt/homebrew/share/nano/*.nanorc"
+```
+
+常見的設定項目包括：
+
+- **`set wrap <數字>`**：設定自動換行欄數（預設 80）。
+- **`set canvas-mode on/off`**：設定開新檔案時是否預設啟動畫布模式。
+- **`set trim-trailing-whitespace on/off`**：存檔時自動清除行尾多餘空白。
+- **`set lang zh_TW / en`**：設定介面顯示語言。
+- **`set spell-language en_US`**：設定拼字檢查預設語系。
 
 ## Editor LOGO 語言
+
+`zago` 內建了一套專為**文字編輯與 ANSI 純文字圖表**設計的 **Editor LOGO** 直譯器（延伸自 UCBLogo 語法）。
+
+與傳統在獨立繪圖視窗運作的海龜繪圖 (Turtle Graphics) 不同，Editor LOGO 的「畫布」就是您的文字檔案 Buffer，其輸出的是由 ANSI 框線與文字所構成的結構化文件。
+
+### 如何觸發與執行 LOGO 程式碼
+
+1. **ESC 命令列 (Command Line)**：按 `ESC` 進入命令列，直接輸入 LOGO 命令或表達式按下 `Enter` 即可執行。
+2. **在編輯器中直接求值 (Eval at Cursor)**：在編輯器中將游標移到含有 LOGO 程式碼的行，或是選取一段 LOGO 程式碼（甚至是在 Markdown 的 ```` ```logo ```` 程式碼區塊內），按下 **`Ctrl + Q`** 即可立刻求值執行！
+3. **撤銷 (Undo)**：所有 LOGO 指令產生的畫布修改，皆可按 **`Ctrl + Z`** 一次性完整復原。
+
+### 核心繪圖與佈局指令
+
+- **`BOX [width] [height] [style]`**：繪製文字方框。寬度與高度可自動依文字計算。風格支援 `ROUND` (圓角), `DOUBLE` (雙框線), `ASCII` (+-|+)。
+- **`DRAWBOX [width] [height] [style]`**：繪製方框，但直接覆蓋背景內容而非向右擠開文字。
+- **`LINE [length] [style]`**：向右繪製橫向連接線。如果不指定長度，zago 會自動偵測並延伸連結到同行的下一個框線或文字。支援 `ARROW` (箭頭), `DOUBLE`, `ASCII` 等。
+- **`VLINE [length] [style]`**：向下繪製垂直連接線。如果不指定長度，zago 會自動向下延伸連結到下一個物件。
+- **`TABLE [rows] [cols]`**：在游標位置繪製指定行列數的純文字網格表格。
+- **`FILL "text`**：在目前選取區塊或框線格子內進行文字填滿 (Flood-fill)。
+- **`GOTO row col`**：將游標移動到指定的行與欄。
+
+### 海龜繪圖 (Turtle Primitives)
+
+Editor LOGO 保留了經典的海龜控制指令，但移動的對象是文字 Buffer 上的游標與行/欄座標：
+
+- **`PD` (Pen Down)** / **`PU` (Pen Up)**：下筆 / 提筆。下筆狀態下移動海龜會自動劃出 ANSI 框線與角角/T型接頭融合。
+- **`FD distance`** / **`BK distance`**：海龜前進 / 後退指定字元距離。
+- **`RT angle`** / **`LT angle`**：海龜右轉 / 左轉 90 度。
+- **`SETH heading`**：設定海龜朝向（`0`/`UP`, `90`/`RIGHT`, `180`/`DOWN`, `270`/`LEFT`）。
+
+### 變數、表達式與迴圈
+
+Editor LOGO 支援完整的程式邏輯，適合用來自動化產生重複的圖表結構：
+
+#### 變數與輸出
+
+```logo
+MAKE "w 20
+TYPE :w
+SHOW :w * 2
+```
+
+#### 迴圈 (`REPEAT`, `FOREACH`)
+
+```logo
+# 重複繪製 5 個連線框
+REPEAT 5 [ BOX 10 3 LINE 4 ]
+
+# 走訪陣列清單繪製元件
+FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]
+```
+
+#### 條件判斷 (`IF`, `IFELSE`)
+
+```logo
+IF :count > 5 [ BOX 20 4 ]
+IFELSE :mode == "round" [ BOX 15 3 ROUND ] [ BOX 15 3 ]
+```
+
+#### 自訂程序 (Procedures with `TO ... END`)
+
+```logo
+TO CONNECT_BOXES :title1 :title2
+  BOX :title1
+  LINE ARROW 6
+  BOX :title2
+END
+
+# 呼叫自訂程序
+CONNECT_BOXES "Client" "Server"
+```
+
+## 進階 .zegorc 設定
+
+### 鍵盤快速鍵綁定 (`bind` / `unbind`)
+
+您可以使用 `bind` 指令自訂快速鍵。按鍵語法支援 Nano 風格：
+
+- Control 鍵：`^O`, `^K`, `^U`, `^J` 等
+- Alt / Meta 鍵：`alt-w`, `alt-r`, `M-W`, `M-V` 等
+- 功能鍵與特殊鍵：`F1`～`F12`, `Esc`, `Tab`, `Enter`, `Backspace`, `Delete`
+
+快速鍵可以綁定到全域指令或 LOGO 巨集：
+
+```nanorc
+# 將 Alt+W 綁定到段落重排 (justify)
+bind alt-w edit.justify
+
+# 將 Alt+B 綁定到快速繪製 30x4 的圓角方框巨集
+bind alt-b macro: BOX 30 4 ROUND
+
+# 將 Alt+H 綁定到單行 LOGO 程式碼 (跳至行首並插入 Markdown 標題記號)
+bind alt-h logo: MOVE HOME TYPE "# " MOVE END
+```
+
+### 啟動 LOGO 前導碼 (`logo-prelude`)
+
+您可以在 `.zagorc` 中定義自訂的 LOGO 變數與程序 (Procedures)，這些定義會在 `zago` 啟動時自動載入，供日後在命令列或快速鍵中直接呼叫：
+
+```nanorc
+logo-prelude
+MAKE "boxWidth 30
+
+TO MYBOX :title
+  BOX :boxWidth 4 ROUND
+  MOVE LEFT (:boxWidth - 1) MOVE UP 2
+  FILL :title
+END
+endlogo
+```
+
+您也可以使用 `logo-script` 定義具名巨集區塊並綁定到快速鍵：
+
+```nanorc
+logo-script insert-header
+BOX 40 3 ROUND
+MOVE LEFT 38 MOVE UP 1
+FILL "Title
+endlogo
+
+bind alt-t logo:insert-header
+```

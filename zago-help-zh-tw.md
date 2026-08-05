@@ -221,6 +221,18 @@ zago 也支援 Markdown 的表格編輯，像是在這段文字中：
 | Just | another | Table |       |
 ```
 
+## 繪圖時加上參數
+
+在 zago 的主要繪圖命令上，都可以加上參數，像是 BOX 可以加上寬度、高度、風格等參數，像是 `BOX 20 4 ROUND`，就會畫出一個寬 20 高 4 的圓角方框。
+
+- **`BOX [width] [height] [style]`**：繪製文字方框。寬度與高度可自動依文字計算。風格支援 `ROUND` (圓角), `DOUBLE` (雙框線), `ASCII` (+-|+)。
+- **`DRAWBOX [width] [height] [style]`**：繪製方框，但直接覆蓋背景內容而非向右擠開文字。
+- **`LINE [length] [style]`**：向右繪製橫向連接線。如果不指定長度，zago 會自動偵測並延伸連結到同行的下一個框線或文字。支援 `ARROW` (箭頭), `DOUBLE`, `ASCII` 等。
+- **`VLINE [length] [style]`**：向下繪製垂直連接線。如果不指定長度，zago 會自動向下延伸連結到下一個物件。
+- **`TABLE [rows] [cols]`**：在游標位置繪製指定行列數的純文字網格表格。
+- **`FILL "text`**：在目前選取區塊或框線格子內進行文字填滿 (Flood-fill)。
+- **`GOTO row col`**：將游標移動到指定的行與欄。
+
 ## .zagorc 設定檔
 
 `zago` 支援使用設定檔來自訂編輯器行為、預設模式、快速鍵綁定以及啟動巨集。`zago` 會依序讀取兩個位置的設定檔：
@@ -276,7 +288,7 @@ include "/opt/homebrew/share/nano/*.nanorc"
 
 ### 如何觸發與執行 LOGO 程式碼
 
-1. **ESC 命令列 (Command Line)**：按 `ESC` 進入命令列，直接輸入 LOGO 命令或表達式按下 `Enter` 即可執行。
+1. **ESC 命令列 (Command Line)**：按 `ESC` 進入命令列，直接輸入 LOGO 命令或表達式按下 `Enter` 即可執行—在前面的範例中，您已經學會了！
 2. **在編輯器中直接求值 (Eval at Cursor)**：在編輯器中將游標移到含有 LOGO 程式碼的行，或是選取一段 LOGO 程式碼（甚至是在 Markdown 的 ```` ```logo ```` 程式碼區塊內），按下 **`Ctrl + Q`** 即可立刻求值執行！
 3. **撤銷 (Undo)**：所有 LOGO 指令產生的畫布修改，皆可按 **`Ctrl + Z`** 一次性完整復原。
 
@@ -291,16 +303,6 @@ include "/opt/homebrew/share/nano/*.nanorc"
 - **`SHOW "內容`**：在螢幕**底部的狀態列**顯示訊息或變數數值，適合除錯或顯示提示訊息（**不會**影響檔案內容）。
   - 範例：`SHOW :w`（在底部顯示變數 `:w` 的值）
   - 範例：`SHOW "Done!`（在底部顯示 Done! 提示）
-
-### 核心繪圖與佈局指令
-
-- **`BOX [width] [height] [style]`**：繪製文字方框。寬度與高度可自動依文字計算。風格支援 `ROUND` (圓角), `DOUBLE` (雙框線), `ASCII` (+-|+)。
-- **`DRAWBOX [width] [height] [style]`**：繪製方框，但直接覆蓋背景內容而非向右擠開文字。
-- **`LINE [length] [style]`**：向右繪製橫向連接線。如果不指定長度，zago 會自動偵測並延伸連結到同行的下一個框線或文字。支援 `ARROW` (箭頭), `DOUBLE`, `ASCII` 等。
-- **`VLINE [length] [style]`**：向下繪製垂直連接線。如果不指定長度，zago 會自動向下延伸連結到下一個物件。
-- **`TABLE [rows] [cols]`**：在游標位置繪製指定行列數的純文字網格表格。
-- **`FILL "text`**：在目前選取區塊或框線格子內進行文字填滿 (Flood-fill)。
-- **`GOTO row col`**：將游標移動到指定的行與欄。
 
 ### 海龜繪圖 (Turtle Primitives)
 

@@ -339,18 +339,18 @@ include "/opt/homebrew/share/nano/*.nanorc"
 - **`RT 角度`** / **`LT 角度`**：右轉 / 左轉 90 度。
 - **`SETH 朝向`**：設定朝向（`UP`, `DOWN`, `LEFT`, `RIGHT`）。
 
-### 進階：選用的自動化小技巧
+### 常用自動化小技巧
 
 當您的文件排版需求變大時，`zago` 也提供變數、迴圈與巨集，幫助您自動化重複的工作：
 
-#### 1. 變數 (`MAKE` 與 `:變數`)
+#### 變數 (`MAKE` 與 `:變數`)
 
 ```logo
 MAKE "w 20
 BOX :w 4 ROUND
 ```
 
-#### 2. 重複執行與清單走訪 (`REPEAT` 與 `FOREACH`)
+#### 重複執行與清單走訪 (`REPEAT` 與 `FOREACH`)
 
 在迴圈或走訪清單時，zago 提供幾個方便的內建記號，讓您不用手動管理計數器：
 
@@ -369,12 +369,16 @@ REPEAT 3 [ TYPE :# TYPE ". " TYPE "Item" NL ]
 FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]
 ```
 
-#### 3. 自訂組合巨集 (`TO ... END`)
+#### 自訂組合巨集 (`TO ... END`)
 
 ```logo
 TO CONNECT_BOXES :title1 :title2
   BOX :title1
+  MOVE DOWN
   LINE ARROW 6
+  MOVE LEFT 6
+  MOVE UP
+  TYPE "      "
   BOX :title2
 END
 
@@ -432,3 +436,10 @@ endlogo
 
 bind alt-t logo:insert-header
 ```
+
+## 進階 Editor Logo
+
+### 資料型態
+
+### 操作 LIST/ARRAY
+

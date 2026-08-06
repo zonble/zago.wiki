@@ -9,7 +9,7 @@ END
 
 HELLO "zonble
 ```
-## Leap Yeat
+## Leap Year
 
 ```logo
 TO LEAP :year

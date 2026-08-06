@@ -239,7 +239,7 @@ zago 的表格模式是為了由框線組成的視覺表格（Grid Table）設�
 
 zago 也支援 Markdown 的表格編輯，像是在這段文字中：
 
-```
+```markdown
 | This | is | a | Table |
 | -
 | Just | another | Table | 
@@ -247,13 +247,16 @@ zago 也支援 Markdown 的表格編輯，像是在這段文字中：
 
 按下 Tab，就會形成排版過的 Markdown 表格。
 
-```
+```markdown
 | This | is      | a     | Table |
 | ---- | ------- | ----- | ----- |
 | Just | another | Table |       |
 ```
 
 ## 繪圖時加上參數
+
+> [!NOTE]
+> 在這之後都是比較進階的內容，如果您沒有進階需求，可以跳過後面的部分。
 
 在 zago 的主要繪圖命令上，都可以加上參數，像是 BOX 可以加上寬度、高度、風格等參數，像是 `BOX 20 4 ROUND`，就會畫出一個寬 20 高 4 的圓角方框。
 
@@ -427,7 +430,7 @@ END
 SHOW FACTORIAL 5    ; 底部狀態列顯示 120
 ```
 
-## 進階 .zegorc 設定
+## 進階 .zagorc 設定
 
 ### 鍵盤快速鍵綁定 (`bind` / `unbind`)
 

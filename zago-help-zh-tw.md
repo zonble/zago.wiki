@@ -100,7 +100,7 @@ zago 有一些為了中文寫作而設計的功能
 
 ### 文字轉換
 
-![文字轉換](vgs/transform.gif)
+![文字轉換](vhs/transform.gif)
 
 zago 提供簡繁轉換、拉丁轉日文假名等轉換功能。在使用 Shift 加上左右之後，按下 F1，Tool 選單中會出現額外的轉換功能。
 

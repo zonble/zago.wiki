@@ -327,6 +327,22 @@ include "/opt/homebrew/share/nano/*.nanorc"
 2. **在編輯器中直接執行 (Eval at Cursor)**：在編輯器中將游標移到含有指令的文字行，或是選取一段指令文字（甚至是 Markdown 內的 ```` ```logo ```` 程式碼區塊），按下 **`Ctrl + Q`** 即可立刻執行！
 3. **一鍵復原 (Undo)**：所有指令產生的內容修改，皆可按 **`Ctrl + Z`** 一步完整復原。
 
+#### Headless 模式（命令列直接執行
+
+不開啟互動式編輯器，直接在終端機執行 LOGO 程式碼並將結果輸出到 stdout，適合用於腳本自動化與管線處理（pipeline）。
+
+- **`-e` / `--eval`**：直接執行一段 LOGO 程式碼字串。
+
+  ```sh
+  zago -e 'REPEAT 3 [ TYPE "Hello CHAR 10 ]'
+  ```
+
+- **`-s` / `--script` / `--run`**：執行指定的 LOGO 腳本檔案。
+
+  ```sh
+  zago --script my_script.logo
+  ```
+
 ### 最常用的文字輸出與狀態列指令 (`TYPE` 與 `SHOW`)
 
 在輸入指令時，最基礎且最常用到的就是 **`TYPE`** 與 **`SHOW`**：
@@ -420,6 +436,7 @@ CONNECT_BOXES "Client" "Server"
 ```
 
 ##### 遞迴呼叫範例 (Recursion)
+
 自訂程序可以使用 `OUTPUT` 回傳數值，或使用 `STOP` 中斷執行，輕鬆寫出遞迴邏輯：
 
 ```logo
@@ -632,7 +649,6 @@ WHILE [ :i <= 5 ] [
 
 > [!NOTE]
 > 為了避免無窮迴圈與遞迴炸堆疊造成編輯器卡死，`zago` 的所有迴圈設有 **10,000 次最大執行次數限制**，程序遞迴呼叫 (Procedure Recursion) 也設有 **256 層最大呼叫深度限制**。若超過限制，編輯器會安全終止並在狀態列發出警示。
-
 
 ### 系統與日期時間查詢
 

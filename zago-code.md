@@ -7,8 +7,9 @@ TO HELLO :name
     (word "Hello, " :name "!")
 END
 
-HELLO "zonble
+HELLO "zago
 ```
+
 ## Leap Year
 
 ```logo
@@ -16,8 +17,8 @@ TO LEAP :year
   ifelse
     :year % 4 == 0 AND 
     NOT (:year % 100 == 0 AND :year % 400 != 0) 
-    [ "true ]
-    [ "false ]
+    [ "is a leap year" ]
+    [ "is not a leap year" ]
 END
 
 LEAP 2028

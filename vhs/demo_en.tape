@@ -1,5 +1,5 @@
 # Output demo.gif
-Output demo.mp4
+Output demo.gif
 
 Set Shell "bash"
 Set FontSize 20
@@ -9,7 +9,7 @@ Set Padding 20
 # Set Theme "Catppuccin Mocha"
 
 Set TypingSpeed 100ms
-Type "zago demo.md --lang zh_TW"
+Type "zago demo.md"
 Enter
 Sleep 500ms
 Down 4
@@ -54,7 +54,14 @@ Sleep 100ms
 Escape
 Type "[C"
 Sleep 100ms
+Escape
+Type "[C"
+Sleep 100ms
+Escape
+Type "[C"
+Sleep 100ms
 Sleep 1s
+# F7
 Escape
 Type "[18~"
 Sleep 100ms
@@ -75,7 +82,7 @@ Type "[C"
 Sleep 100ms
 Set TypingSpeed 100ms
 Backspace 10
-Type "App -> 不破壞格線"
+Type "F7 enters table mode"
 Sleep 1s
 Ctrl+J
 Set TypingSpeed 0ms
@@ -122,7 +129,7 @@ Sleep 1.5s
 Escape
 Sleep 1s
 Set TypingSpeed 100ms
-Type `box "資料庫 (中文不跑版)" SE`
+Type `box "New box with just a command" SE`
 Enter
 Sleep 500ms
 Enter 5
@@ -130,59 +137,12 @@ Sleep 100ms
 Escape
 Sleep 500ms
 Set TypingSpeed 100ms
-Type `box "🔥🔥🔥🔥 顏文字不跑版" 30`
+Type `box "🔥🔥🔥🔥 emojis with right layouts" 30`
 Enter
 Sleep 1s
 Ctrl+A
 Set TypingSpeed 0ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
-# Escape
-# Type "[D"
-# Sleep 100ms
+
 Escape
 Type "[A"
 Sleep 100ms
@@ -242,8 +202,8 @@ Type "[C"
 Sleep 500ms
 Escape
 Sleep 500ms
-Set TypingSpeed 200ms
-Type "vline ; 打指令自動連接框線"
+Set TypingSpeed 100ms
+Type "vline ; connect boxes with one command"
 Sleep 500ms
 Enter
 Sleep 2s

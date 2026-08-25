@@ -1,327 +1,572 @@
 # zago programming
 
-除了手動按方向鍵畫圖外，`zago` 內建了一套直覺的文字排版與繪圖命令（Editor LOGO）。您不需要任何程式設計背景，這些命令讀起來就像是自然的編輯動作：在前面提到的 `BOX`、`LINE` 等命令，其實就是在寫程式！
+`zago` 內建了一套完整、現代化的 **Editor LOGO** 直譯語言。它將 1960 年代經典的 LOGO 語法，與 21 世紀終端機純文字排版、Markdown 寫作、ASCII 框線繪圖及 UNIX 命令行管線（Pipeline）完美結合。
 
-對於想要撰寫複雜編輯巨集、批次排版腳本，或是與終端機管線（Pipeline）結合的使用者，Editor LOGO 提供了完整的資料型態、陣列與高階清單處理函式。
-
----
-
-## 快捷繪圖與自動化命令
-
-### 執行命令的方式
-
-1. **ESC 命令列 (Command Line)**：按 `ESC` 進入命令列，直接輸入命令按下 `Enter` 即可執行—例如 `box "Hello, zago!"`！
-2. **在編輯器中直接執行 (Eval at Cursor)**：在編輯器中將游標移到含有指令的文字行，或是選取一段指令文字（甚至是 Markdown 內的 ```` ```logo ```` 程式碼區塊），按下 **`Ctrl + Q`** 即可立刻執行！
-3. **一鍵復原 (Undo)**：所有指令產生的內容修改，皆可按 **`Ctrl + Z`** 一步完整復原。
-
-#### Headless 模式（命令列直接執行）
-
-不開啟互動式編輯器，直接在終端機執行 LOGO 程式碼並將結果輸出到 stdout，適合用於腳本自動化與管線處理（pipeline）。
-
-- **`-e` / `--eval`**：直接執行一段 LOGO 程式碼字串。
-
-  ```sh
-  zago -e 'REPEAT 3 [ TYPE "Hello" NEWLINE ]'
-  ```
-
-- **`-s` / `--script` / `--run`**：執行指定的 LOGO 腳本檔案。
-
-  ```sh
-  zago --script my_script.logo
-  ```
-
-### 最常用的文字輸出與狀態列指令 (`TYPE` 與 `SHOW`)
-
-在輸入指令時，最基礎且最常用到的就是 **`TYPE`** 與 **`SHOW`**：
-
-- **`TYPE "內容`**（或 `PRINT`）：將指定的文字或計算結果，**直接打在編輯器游標所在的位置**（會寫入檔案，不自動換行）。
-    - `TYPE "Hello`（在游標位置插入 Hello）
-    - `TYPE :title`（將變數 `:title` 的文字打在畫面上）
-    - `REPEAT 5 [ TYPE "* " ]`（連續打出 5 個星號）
-    - `NEWLINE`（在游標處換行）
-- **`SHOW "內容`**：在螢幕**底部的狀態列**顯示提示訊息或數值，**不會**修改檔案內容。
-    - `SHOW "Done!`（在底部狀態列顯示 Done!）
-    - `SHOW :w`（在底部狀態列顯示變數 `:w` 的數值）
-
-### 海龜筆觸控制 (Turtle Primitives)
-
-如果您習慣像是持筆劃線的控制方式，也可以使用海龜控制指令：
-
-- **`PD` (Pen Down 下筆)** / **`PU` (Pen Up 提筆)**：下筆狀態下移動海龜會自動劃出 ANSI 框線，並自動進行轉角與 T 型接頭融合。
-- **`FD 距離`** / **`BK 距離`**：前進 / 後退指定字元距離。
-- **`RT 角度`** / **`LT 角度`**：右轉 / 左轉 90 度。
-- **`SETH 朝向`**：設定朝向（`UP`, `DOWN`, `LEFT`, `RIGHT`）。
-
-### 常用自動化小技巧
-
-當您的文件排版需求變大時，`zago` 也提供變數、迴圈與巨集，幫助您自動化重複的工作：
-
-#### 變數 (`MAKE` 與 `:變數`)
-
-```logo
-MAKE "w 20
-BOX :w 4 ROUND
-```
-
-#### 取得游標位置與狀態 (`ROW`, `COL`, `GETLINE`)
-
-在撰寫較複雜的排版巨集時，常需要記錄目前的游標位置，繪圖後再回到原位，或是取得目前行的文字內容：
-
-- **`ROW`（或 `LINE.NO`）**：取得游標目前的「行號」（從 1 開始數）。
-- **`COL`**：取得游標目前的「欄號」（從 1 開始數）。
-- **`GETLINE`**：取得目前游標所在行的文字內容（亦可接指定行號如 `GETLINE 5`）。
-- **`LINECOUNT`**：取得整個檔案的總行數。
-
-```logo
-# 1. 記錄目前的游標行號與欄號
-MAKE "r ROW
-MAKE "c COL
-
-# 2. 移動到其他位置繪圖
-GOTO 10 5
-BOX "Notice"
-
-# 3. 繪製完成後回到原本的位置
-GOTO :r :c
-```
-
-#### 重複執行與清單走訪 (`REPEAT` 與 `FOREACH`)
-
-在迴圈或走訪清單時，zago 提供幾個方便的內建記號，讓您不用手動管理計數器：
-
-- **`:#`（或 `:repcount`）**：在 `REPEAT` 迴圈中，**`:#`** 代表目前的「迴圈次數」（從 1 開始，如 1, 2, 3...）。
-    - `REPEAT 5 [ TYPE :# TYPE ". Item " ]` $\rightarrow$ 在檔案中自動打出 `1. Item 2. Item 3. Item 4. Item 5. Item`
-- **`?`（或 `?1`）**：在 `FOREACH` 或 `MAP` 走訪清單時，**`?`** 代表「目前走訪到的這項內容」。
-    - `FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]` $\rightarrow$ 依序印出 Alice, Bob, Charlie 的方框
-- **多變數模板記號 `?1`, `?2`, `?3`**：當處理雙變數運算（如 `REDUCE` 累加）或多組清單組合（如 `CROSSMAP` 組合）時，**`?1`** 代表第 1 個元素或累加值，**`?2`** 代表第 2 個元素，以此類推。
-    - `SHOW REDUCE [?1 + ?2] [1 2 3 4]` $\rightarrow$ 底部狀態列顯示 `10`（`?1` 為目前累加值，`?2` 為下一個數值）
-
-```logo
-# 印出 1 ~ 3 的編號清單
-REPEAT 3 [ TYPE :# TYPE ". " TYPE "Item" NEWLINE ]
-
-# 走訪清單繪製方框
-FOREACH ["Alice" "Bob" "Charlie"] [ BOX ? 10 VLINE 3 ]
-```
-
-#### 自訂組合巨集與遞迴呼叫 (`TO ... END`)
-
-您可以使用 `TO 名稱 :參數1 :參數2 ... END` 來自訂組合巨集。巨集內還**支援程序遞迴呼叫 (Recursion)**，可以呼叫自身來處理階層樹狀排版或遞迴運算：
-
-```logo
-TO CONNECT_BOXES :title1 :title2
-  BOX :title1
-  MOVE DOWN
-  LINE ARROW 6
-  MOVE LEFT 6
-  MOVE UP
-  TYPE "      "
-  BOX :title2
-END
-
-# 執行自訂巨集
-CONNECT_BOXES "Client" "Server"
-```
-
-##### 遞迴呼叫範例 (Recursion)
-
-自訂程序可以使用 `OUTPUT` 回傳數值，或使用 `STOP` 中斷執行，輕鬆寫出遞迴邏輯：
-
-```logo
-# 遞迴計算階乘 (Factorial)
-TO FACTORIAL :n
-  IF :n <= 1 [ OUTPUT 1 ]
-  OUTPUT :n * FACTORIAL (:n - 1)
-END
-
-SHOW FACTORIAL 5    ; 底部狀態列顯示 120
-```
+無論您是想用簡潔的命令繪製漂亮的架構圖、在編輯器中一鍵執行文字處理巨集，還是透過 Shell 腳本批次生成 Markdown 表格，Editor LOGO 都能以高度可讀、接近自然語言的語法助您達成目標。
 
 ---
 
-## 進階 Editor LOGO
+## 目錄
 
-### 資料型態與表示法
+1. [執行環境與操作方式](#1-執行環境與操作方式)
+2. [文字排版與 ASCII 繪圖基礎](#2-文字排版與-ascii-繪圖基礎)
+3. [變數、字串與算術運算](#3-變數字串與算術運算)
+4. [流程控制與條件判斷](#4-流程控制與條件判斷)
+5. [迴圈與重複迭代](#5-迴圈與重複迭代)
+6. [清單資料結構與高階函式](#6-清單資料結構與高階函式)
+7. [自訂程序與模組化](#7-自訂程序與模組化)
+8. [編輯器 Buffer 整合與 UNIX Pipe 實戰](#8-編輯器-buffer-整合與-unix-pipe-實戰)
+9. [附錄：經典海龜繪圖](#9-附錄經典海龜繪圖)
 
-Editor LOGO 支援以下幾種基礎資料型態：
+---
 
-#### 1. 字串與單字 (Words / Strings)
+## 1. 執行環境與操作方式
 
-在 LOGO 中，字串可以採用多種靈活的寫法：
+`zago` 提供了多種彈性的程式碼執行途徑，滿足從「即時互動」到「背景腳本自動化」的各種需求：
 
-- **前綴雙引號（UCBLogo 慣例）**：單一單字前加上 `"` 即可，不需結尾引號（例如 `"Hello` 或 `"round`）。
-- **完整雙引號字串**：含有空白的文字可以用雙引號包起來（例如 `"Hello World"`）。
-- **裸單字 (Bare Words)**：在許多繪圖與佈局指令中，可以直接寫文字（例如 `BOX Hello` 或 `GOTO 10 5`）。
-
-```logo
-TYPE "Hello
-TYPE "Hello World"
-SHOW WORD "Page: " :pageNo
+```text
+┌──────────────────────────────────────────────────────────┐
+│                   4 種執行 LOGO 的方式                   │
+├──────────────────────────────────────────────────────────┤
+│ 1. ESC 命令列    : 按 ESC 輸入單行命令即時執行           │
+│ 2. Ctrl + Q 執行 : 游標移至該行或反白程式碼直接在文件內執行 │
+│ 3. CLI 快速評估  : zago -e 'BOX 10 3'                   │
+│ 4. 獨立腳本執行  : zago -s script.logo                   │
+└──────────────────────────────────────────────────────────┘
 ```
 
-#### 2. 數值與算術運算 (Numbers & Math)
+### 1.1 ESC 命令列 (Command Line)
+按鍵盤上的 <kbd>ESC</kbd> 鍵，游標會跳到底部的命令列，直接輸入任何 LOGO 指令並按 <kbd>Enter</kbd> 即可執行。
+* 例如：`BOX "Hello, zago!"`
 
-支援整數與浮點數，提供完整的算術運算子與數學函式：
+### 1.2 在編輯器中直接執行 (Eval at Cursor: <kbd>Ctrl</kbd>+<kbd>Q</kbd>)
+在編輯 Markdown 或文字檔時：
+* 將游標移到任何含有 LOGO 指令的行，按下 **<kbd>Ctrl</kbd>+<kbd>Q</kbd>** 即可執行該行。
+* 選取多行程式碼（例如 Markdown 中的 ```` ```logo ```` 程式碼區塊），按下 **<kbd>Ctrl</kbd>+<kbd>Q</kbd>** 即可批次執行選取區塊內的程式碼。
 
-- 算術運算：`+`, `-`, `*`, `/`, `%` (取餘數), `^` 或 `POWER` (次方)
-- 數學函式：`SQRT` (開根號), `ABS` (絕對值), `ROUND` (四捨五入), `SIN`, `COS`, `TAN`
+### 1.3 終端機 Headless 模式 (`-e` 與 `-s`)
+不需要開啟互動式編輯器，直接在 Shell 中執行 LOGO 並輸出最終結果到標準輸出（stdout）：
+
+* **`-e` / `--eval`**：執行傳入的程式碼字串。
+  ```sh
+  zago -e 'BOX "Server" MOVE DOWN LINE ARROW 5 MOVE LEFT 5 MOVE UP TYPE "     " BOX "Database"'
+  ```
+* **`-s` / `--script`**：執行指定的 `.logo` 腳本檔案。
+  ```sh
+  zago -s generate_report.logo
+  ```
+
+### 1.4 一鍵完整復原 (<kbd>Ctrl</kbd>+<kbd>Z</kbd>)
+無論是單行命令還是複雜的巨集腳本，Editor LOGO 的所有操作皆具備**交易原子性（Atomic Undo）**。任何腳本繪製的內容，按下 **<kbd>Ctrl</kbd>+<kbd>Z</kbd>** 即可一步完整復原。
+
+---
+
+## 2. 文字排版與 ASCII 繪圖基礎
+
+### 2.1 輸出指令：`TYPE`、`PRINT`、`NEWLINE` 與 `SHOW`
+
+Editor LOGO 嚴格區分「寫入文件內容」與「狀態列提示」：
+
+* **`TYPE "文字`**（或 `PRINT`）：在編輯器當前游標處插入文字（**不自動換行**）。
+  ```logo
+  TYPE "Hello 
+  TYPE "World"
+  ```
+* **`NEWLINE`**（或 `NL`、`CHAR 10`）：在游標位置插入換行符號。
+  ```logo
+  TYPE "First Line" NEWLINE TYPE "Second Line"
+  ```
+* **`SHOW "內容`**：在螢幕**最底部的狀態列**顯示除錯訊息或數值，**絕不**修改文件檔案。
+  ```logo
+  SHOW "Process completed successfully!"
+  ```
+
+### 2.2 框線與圖形繪製指令
+
+* **`BOX [寬度] [高度] [風格]`**：繪製文字方框。若不給寬高，會自動依照內容計算。新方框會自動將右側原有文字往右推擠。
+  ```logo
+  BOX "Architecture" ROUND
+  ```
+* **`DRAWBOX [寬度] [高度] [風格]`**：繪製方框，但直接覆蓋底層內容（不推擠右側文字）。
+* **`LINE [長度] [風格]`**：向右繪製水平連接線。**不給長度時，會自動偵測並連接到同行的下一個方塊**。
+  ```logo
+  LINE ARROW 8      ; 畫出 ────────▶
+  ```
+* **`VLINE [長度] [風格]`**：向下繪製垂直連接線。不給長度時自動向下連接。
+* **`TABLE 行數 列數`**：在游標位置建立純文字網格表格。
+  ```logo
+  TABLE 3 3
+  ```
+* **`FILL "字元`**：在目前選取區塊或所在的封閉格子內進行文字填滿（Flood Fill）。
+* **`GOTO 行 欄`**：將游標精準移動到指定的行號與欄號（1-based）。
+* **`MOVE 方向 [步數]`**：相對移動游標（`UP`, `DOWN`, `LEFT`, `RIGHT`, `HOME`, `END`）。
+
+#### 支援的框線風格（Border Styles）
+| 風格關鍵字 | 範例 | 說明 |
+| :--- | :--- | :--- |
+| `SINGLE` | `┌───┐` | 預設單線 Unicode 框線 |
+| `DOUBLE` | `╔═══╗` | 雙線 Unicode 框線 |
+| `ROUND` | `╭───╮` | 圓角單線框線 |
+| `DOUBLE-ROUND` | `╭═══╮` | 圓角雙線框線 |
+| `HEAVY` | `┏━━━┓` | 粗線 Unicode 框線 |
+| `ASCII` | `+---+` | 純 ASCII 格式 |
+| `DASHED` | `┌┄┄┄┐` | 虛線框線（支援 `DOUBLE-DASH`, `TRIPLE-DASH`, `QUADRUPLE-DASH`） |
+
+---
+
+## 3. 變數、字串與算術運算
+
+### 3.1 變數操作 (`MAKE` 與 `:變數`)
+
+* **定義全域變數**：使用 `MAKE "變數名 數值`。
+* **讀取變數內容**：在變數名前加上冒號 `:`（例如 `:title`、`:width`）。
+* **定義區域變數**：在程序內使用 `LOCAL "變數名` 或 `LOCALMAKE "變數名 數值`。
 
 ```logo
-MAKE "w 10 + 5
-SHOW :w * 2
-SHOW SQRT 16
+MAKE "boxWidth 20
+MAKE "title "User Service"
+
+BOX :boxWidth 4 ROUND
 ```
 
-#### 3. 清單與陣列 (Lists)
+### 3.2 字串表示法 (String Literals)
 
-清單使用中括號 `[ ... ]` 包裹，元素間以空白分隔：
+LOGO 提供了三種靈活的字串表示方式：
 
-- 清單表示法：`[1 2 3 4 5]` 或 `["Alice" "Bob" "Charlie"]`
-- 清單操作指令：
-    - **`FIRST list`**：取得第一個元素。
-    - **`LAST list`**：取得最後一個元素。
-    - **`BUTFIRST list`**（簡寫 `BF`）：取得第一個元素以外的所有元素。
-    - **`BUTLAST list`**（簡寫 `BL`）：取得最後一個元素以外的所有元素。
-    - **`ITEM n list`**：取得第 n 個元素（1-based）。
-    - **`COUNT list`**：取得清單的元素總數。
-    - **`ISEQ start end`**（或 `RANGE`）：產生指定範圍的數字清單（例如 `ISEQ 1 5` $\rightarrow$ `[1 2 3 4 5]`）。
+1. **前綴引號（UCBLogo 慣例）**：單一單字前加上 `"` 即可，不需結尾引號（例如 `"Server`、`"round`）。
+2. **完整雙引號字串**：含有空白或特殊符號的字串使用雙引號包覆（例如 `"Hello World"`）。
+3. **裸單字 (Bare Words)**：在指令參數中，未加引號的單詞會自動視為字串常數（例如 `GOTO 10 5`、`BOX Title DOUBLE`）。
+
+### 3.3 字串處理函式
 
 ```logo
-MAKE "items ["Apple" "Banana" "Cherry"]
-SHOW FIRST :items       ; 印出 Apple
-SHOW ITEM 2 :items      ; 印出 Banana
-SHOW COUNT :items       ; 印出 3
+; 1. 字串串接 (WORD)
+MAKE "full (WORD "Hello " " " "World!")
+SHOW :full                       ; 顯示 Hello World!
+
+; 2. 長度與字元擷取 (COUNT / ITEM)
+SHOW COUNT "zago                 ; 顯示 4
+SHOW ITEM 2 "zago                ; 顯示 a
+
+; 3. 取子字串 (SUBSTRING)
+SHOW SUBSTRING "abcdef" 2 4      ; 顯示 bcd (從第 2 個字元起取 3 個字元)
+
+; 4. 去除首尾空白 (TRIM)
+SHOW TRIM "  spaced text  "      ; 顯示 "spaced text"
+
+; 5. 大小寫轉換 (UPPERCASE / LOWERCASE)
+SHOW UPPERCASE "zago"            ; 顯示 ZAGO
+SHOW LOWERCASE "ZAGO"            ; 顯示 zago
 ```
 
-### 高階清單處理與函數 (Higher-Order Functions)
+### 3.4 算術運算與數學函式
 
-Editor LOGO 支援類似函數式程式語言的高階清單處理指令，非常適合用在複雜的批量排版或資料轉換上：
-
-#### 1. `MAP template list` (元素轉換)
-
-對清單中的每個元素進行運算，並回傳一個轉換後的新清單（使用 `?` 代表目前元素）：
+* **算術運算子**：`+`, `-`, `*`, `/`, `%`（取餘數）, `^`（次方）。
+* **數學函式**：`SQRT`（開根號）, `ABS`（絕對值）, `ROUND`（四捨五入）, `SIN`, `COS`, `TAN`。
 
 ```logo
-MAKE "nums [1 2 3 4]
+MAKE "radius 5
+MAKE "area 3.14159 * (:radius ^ 2)
+SHOW (WORD "Area: " :area)
+```
+
+---
+
+## 4. 流程控制與條件判斷
+
+Editor LOGO 具備完整的條件分支與模式匹配機制。
+
+### 4.1 比較運算子與邏輯結合
+
+* 比較：`=`（相等）, `!=`（不等於）, `<`, `>`, `<=`, `>=`
+* 邏輯：`AND`, `OR`, `NOT`
+
+```logo
+IF :count > 0 AND :name != "" [
+  TYPE (WORD "Active: " :name)
+]
+```
+
+### 4.2 基礎條件分支：`IF` 與 `IFELSE`
+
+```logo
+; 單一條件
+IF :width > 40 [
+  SHOW "Width is very wide"
+]
+
+; 二分條件分支
+IFELSE :env = "production" [
+  BOX "PROD SERVER" HEAVY
+] [
+  BOX "DEV SERVER" ROUND
+]
+```
+
+### 4.3 旗標測試：`TEST`、`IFTRUE` 與 `IFFALSE`
+
+承襲經典 LOGO 的狀態旗標判斷，可將條件評估與執行動作解耦：
+
+```logo
+TEST :score >= 60
+IFTRUE  [ TYPE "PASS" ]
+IFFALSE [ TYPE "FAIL" ]
+```
+
+### 4.4 條件列表：`COND`
+
+當有多個互斥條件需要依序比對時，使用 `COND` 比巢狀 `IFELSE` 更清晰：
+
+```logo
+COND [
+  [ :level = 1 [ BOX "Junior" ROUND ] ]
+  [ :level = 2 [ BOX "Senior" SINGLE ] ]
+  [ :level = 3 [ BOX "Lead" HEAVY ] ]
+  [ "ELSE      [ BOX "Unknown" ASCII ] ]
+]
+```
+
+### 4.5 多分支選擇：`SWITCH`、`CASE` 與 `DEFAULT`
+
+針對單一變數的不同枚舉值進行分支匹配：
+
+```logo
+SWITCH :role [
+  [ "admin  [ TYPE "[Administrator Access Granted]" ] ]
+  [ "editor [ TYPE "[Editor Access Granted]" ] ]
+  [ "viewer [ TYPE "[Read-Only Access]" ] ]
+  [ DEFAULT [ TYPE "[Access Denied]" ] ]
+]
+```
+
+---
+
+## 5. 迴圈與重複迭代
+
+### 5.1 計數迴圈：`REPEAT` (搭配 `:#`)
+
+在 `REPEAT` 迴圈中，**`:#`**（或 `:repcount`）代表當前第幾次循環（1-based）：
+
+```logo
+; 自動輸出帶序號的 1. ~ 5. 清單
+REPEAT 5 [
+  TYPE :# TYPE ". Item Description" NEWLINE
+]
+```
+
+### 5.2 條件迴圈：`WHILE` 與 `UNTIL`
+
+* `WHILE [ 條件 ] [ 區塊 ]`：當條件為真時持續執行。
+* `UNTIL [ 條件 ] [ 區塊 ]`：當條件為真時終止。
+
+```logo
+MAKE "n 1
+WHILE [ :n <= 4 ] [
+  BOX (WORD "Stage " :n) ROUND
+  MOVE DOWN LINE 2 MOVE LEFT 2 MOVE UP 1
+  MAKE "n :n + 1
+]
+```
+
+### 5.3 範圍迴圈：`FOR` 與 `DOTIMES`
+
+* **`FOR [變數 起始 結束 步長] [ 區塊 ]`**：
+  ```logo
+  FOR [i 10 50 10] [
+    TYPE :i TYPE " "
+  ]
+  ; 輸出：10 20 30 40 50
+  ```
+* **`DOTIMES [變數 次數] [ 區塊 ]`**（從 0 迭代至 次數 - 1）：
+  ```logo
+  DOTIMES [i 3] [
+    TYPE (WORD "Index: " :i " | ")
+  ]
+  ; 輸出：Index: 0 | Index: 1 | Index: 2 |
+  ```
+
+### 5.4 清單走訪：`FOREACH` (搭配 `?`)
+
+在 `FOREACH` 中，**`?`** 代表當前走訪到的元素項目：
+
+```logo
+FOREACH ["Planning" "Development" "Testing" "Deploy"] [
+  BOX ? ROUND
+  TYPE "  -->  "
+]
+```
+
+> [!IMPORTANT]
+> **安全防護機制**：為了防止死迴圈或遞迴爆炸導致編輯器凍結，`zago` 內建兩大安全保護：
+> 1. 所有迴圈單次執行上限為 **10,000 次**。
+> 2. 程序遞迴呼叫深度上限為 **256 層**。
+
+---
+
+## 6. 清單資料結構與高階函式
+
+清單（List）是 Editor LOGO 最強大的複合資料結構，使用中括號 `[ ... ]` 包裹。
+
+### 6.1 清單基礎操作
+
+```logo
+MAKE "fruits ["Apple" "Banana" "Cherry" "Date"]
+
+SHOW FIRST :fruits           ; 顯示 Apple
+SHOW LAST :fruits            ; 顯示 Date
+SHOW BUTFIRST :fruits        ; 簡寫 BF，顯示 [Banana Cherry Date]
+SHOW BUTLAST :fruits         ; 簡寫 BL，顯示 [Apple Banana Cherry]
+SHOW ITEM 3 :fruits          ; 顯示 Cherry
+SHOW COUNT :fruits           ; 顯示 4
+
+; 快速產生連續數字清單 (ISEQ 或 RANGE)
+SHOW ISEQ 1 5                ; 顯示 [1 2 3 4 5]
+```
+
+### 6.2 函數式高階函式 (Higher-Order Functions)
+
+#### 1. `MAP template list` (映射轉換)
+對清單中的每一項元素套用運算（`?` 代表當前元素）：
+```logo
+MAKE "nums [1 2 3 4 5]
 MAKE "squares MAP [? * ?] :nums
-SHOW :squares           ; 狀態列顯示 [1 4 9 16]
+SHOW :squares                ; 顯示 [1 4 9 16 25]
 ```
 
 #### 2. `FILTER template list` (條件篩選)
-
-依條件篩選清單內的元素，保留結果為真（非 0）的項目：
-
+保留運算結果為真（非 0）的元素：
 ```logo
-MAKE "nums [1 5 12 3 8]
-MAKE "bigNums FILTER [? > 5] :nums
-SHOW :bigNums          ; 狀態列顯示 [12 8]
+MAKE "scores [45 82 59 90 73 61]
+MAKE "passed FILTER [? >= 60] :scores
+SHOW :passed                 ; 顯示 [82 90 73 61]
 ```
 
-#### 3. `REDUCE template list` (折疊/累加)
-
-將清單元素依指定的二元運算折疊為單一數值（使用 `?1` 代表目前累加值，`?2` 代表下一個項目）：
-
+#### 3. `REDUCE template list` (折疊累加)
+將清單元素逐一聚合（`?1` 為累加值，`?2` 為下一個元素）：
 ```logo
 MAKE "nums [1 2 3 4 5]
-MAKE "total REDUCE [?1 + ?2] :nums
-SHOW :total            ; 狀態列顯示 15
+MAKE "sum REDUCE [?1 + ?2] :nums
+SHOW :sum                    ; 顯示 15
 ```
 
-#### 4. `SORT list [ASC|DESC]` (清單排序)
-
-對數字或字串清單進行自動排序：
-
+#### 4. `SORT list [ASC|DESC]` (自動排序)
 ```logo
-SHOW SORT [3 1 4 2 5]           ; 顯示 [1 2 3 4 5]
-SHOW SORT DESC ["b" "a" "c"]     ; 顯示 ["c" "b" "a"]
-```
-
-### 進階流程控制與迴圈
-
-除了 `REPEAT` 與 `FOREACH` 外，還支援以下流程控制指令：
-
-#### 1. 條件分支 (`IF` 與 `IFELSE`)
-
-```logo
-IF :lineCount > 10 [
-  SHOW "Document is long"
-]
-
-IFELSE :mode == "round" [
-  BOX "Title" ROUND
-] [
-  BOX "Title" DOUBLE
-]
-```
-
-#### 2. `WHILE` 與 `UNTIL` 迴圈
-
-當條件成立時持續重複執行區塊：
-
-```logo
-MAKE "i 1
-WHILE [ :i <= 5 ] [
-  TYPE :i TYPE " "
-  MAKE "i :i + 1
-]
-```
-
-#### 3. `FOR` 與 `DOTIMES` 範圍迴圈
-
-- **`FOR [變數 起始 結束 步長] [ 區塊 ]`**：
-
-  ```logo
-  FOR [i 1 5 1] [
-    TYPE :i TYPE ". "
-  ]
-  ```
-
-- **`DOTIMES [變數 次數] [ 區塊 ]`**（從 0 執行到 count - 1）：
-
-  ```logo
-  DOTIMES [i 3] [
-    TYPE :i TYPE " "   ; 打出 0 1 2
-  ]
-  ```
-
-> [!NOTE]
-> 為了避免無窮迴圈與遞迴炸堆疊造成編輯器卡死，`zago` 的所有迴圈設有 **10,000 次最大執行次數限制**，程序遞迴呼叫 (Procedure Recursion) 也設有 **256 層最大呼叫深度限制**。若超過限制，編輯器會安全終止並在狀態列發出警示。
-
-### 系統與日期時間查詢
-
-在寫檔案標頭、日誌或範本巨集時，可以使用以下系統與文字查詢指令：
-
-- **`DATE`**：回傳當前日期（格式 `YYYY/MM/DD`）。
-- **`TIME`**：回傳當前時間（格式 `HH:mm`）。
-- **`SELECTION`**：回傳目前在編輯器中選取的文字內容。
-- **`ISMODIFIED`**：查詢目前 Buffer 是否有修改（回傳 `1` 或 `0`）。
-
-```logo
-# 自動在游標位置插入日期與時間標籤
-TYPE "Created at: "
-TYPE DATE
-TYPE " "
-TYPE TIME
+SHOW SORT [42 10 99 5 23]            ; 顯示 [5 10 23 42 99]
+SHOW SORT DESC ["Banana" "Apple" "Cherry"] ; 顯示 [Cherry Banana Apple]
 ```
 
 ---
 
-## 搭配 UNIX pipe 使用
+## 7. 自訂程序與模組化
 
-您可以將 zago 與其他 UNIX 工具結合使用，透過管線 (pipe) 將文字輸入到 zago，或將 zago 的輸出導向其他程式。這使得 zago 不僅是一個互動式編輯器，也能作為文字處理的自動化工具。
+### 7.1 定義程序 (`TO ... END`)
 
-使用 pipe 將文字傳送到 `zago -e` 時，會在 zago 編輯器中的 buffer 填入這些文字。您可以用 `BUFFERTEXT` 命令取得這些文字，如果您不需要保留這些文字，可以在存入變數後使用 `CLEARBUFFER` 清除 buffer 內容。
+使用 `TO 名稱 :參數1 :參數2 ... END` 定義自訂程序：
 
-例如：
+```logo
+TO DRAW_CARD :title :desc
+  BOX :title ROUND
+  MOVE DOWN
+  TYPE "  Desc: " TYPE :desc
+  MOVE HOME MOVE UP 1
+END
 
-```sh
-uname -a | zago -e 'make "c buffertext clearbuffer move end nl box trim :c double'
+; 呼叫自訂程序
+DRAW_CARD "Auth Service" "Handles OAuth2 and JWT tokens"
 ```
 
-可以繪製出這樣的 ASCII 框線內容：
+### 7.2 回傳值與流程中斷 (`OUTPUT` 與 `STOP`)
 
+* **`OUTPUT 數值`**：回傳計算結果並結束程序。
+* **`STOP`**：立即終止程序執行（無回傳值）。
+
+```logo
+TO MAX_VAL :a :b
+  IF :a > :b [ OUTPUT :a ]
+  OUTPUT :b
+END
+
+SHOW MAX_VAL 42 99           ; 顯示 99
+```
+
+### 7.3 遞迴程序設計 (Recursion)
+
+Editor LOGO 支援標準程序遞迴，非常適合繪製樹狀圖或進行階層計算：
+
+```logo
+# 遞迴繪製階層樹狀標籤
+TO DRAW_TREE :level :prefix
+  IF :level = 0 [ STOP ]
+  TYPE :prefix TYPE "└── Node Level: " TYPE :level NEWLINE
+  DRAW_TREE (:level - 1) (WORD :prefix "    ")
+END
+
+DRAW_TREE 3 ""
+```
+
+### 7.4 在 `~/.zagorc` 中持久化自訂巨集
+
+將常用的 LOGO 程序寫入 `~/.zagorc` 的 `logo-prelude` 區塊，啟動 `zago` 時便會自動載入：
+
+```nanorc
+# 定義開機自動載入的 LOGO 前導碼
+logo-prelude
+TO HEADING_BOX :text
+  BOX :text DOUBLE
+  MOVE DOWN LINE ARROW 4
+END
+endlogo
+
+# 綁定快捷鍵 Alt+B 直接執行該巨集
+bind alt-b logo: HEADING_BOX "Service"
+```
+
+---
+
+## 8. 編輯器 Buffer 整合與 UNIX Pipe 實戰
+
+### 8.1 編輯器狀態與游標查詢指令
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`ROW`** | 取得游標當前行號（1-based） | `MAKE "r ROW` |
+| **`COL`** | 取得游標當前欄號（1-based） | `MAKE "c COL` |
+| **`GETLINE [行號]`** | 讀取目前行（或指定行）的文字內容 | `MAKE "txt GETLINE` |
+| **`SETLINE 行號 "文字`** | 替換指定行的整行內容 | `SETLINE 1 "# New Title"` |
+| **`SELECTION`** | 取得目前編輯器反白選取的文字內容 | `TYPE UPPERCASE SELECTION` |
+| **`ISMODIFIED`** | 檢查 Buffer 是否有尚未儲存的修改（回傳 1 或 0） | `IF ISMODIFIED [ SHOW "Unsaved!" ]` |
+| **`DATE` / `TIME`** | 取得系統日期（`YYYY/MM/DD`）與時間（`HH:mm`） | `TYPE (WORD "Updated: " DATE " " TIME)` |
+| **`BUFFERTEXT`** | 取得整個 Buffer 的完整文字內容 | `MAKE "content BUFFERTEXT` |
+| **`CLEARBUFFER`** | 清空當前 Buffer 的所有內容 | `CLEARBUFFER` |
+
+---
+
+### 8.2 實戰範例 1：自動生成 Markdown 比較表格
+
+```logo
+MAKE "headers ["Feature" "Basic Plan" "Pro Plan" "Enterprise"]
+MAKE "row1    ["Users"   "1 User"     "10 Users" "Unlimited"]
+MAKE "row2    ["Storage" "5 GB"       "100 GB"   "1 TB"]
+MAKE "row3    ["Support" "Community"  "Email"    "24/7 Phone"]
+
+TO PRINT_MD_ROW :cols
+  TYPE "| "
+  FOREACH :cols [ TYPE ? TYPE " | " ]
+  NEWLINE
+END
+
+; 輸出表頭
+PRINT_MD_ROW :headers
+
+; 輸出 Markdown 分隔線
+TYPE "| "
+REPEAT (COUNT :headers) [ TYPE "--- | " ]
+NEWLINE
+
+; 輸出資料列
+PRINT_MD_ROW :row1
+PRINT_MD_ROW :row2
+PRINT_MD_ROW :row3
+```
+
+**執行產出的 Markdown：**
+```markdown
+| Feature | Basic Plan | Pro Plan | Enterprise | 
+| --- | --- | --- | --- | 
+| Users | 1 User | 10 Users | Unlimited | 
+| Storage | 5 GB | 100 GB | 1 TB | 
+| Support | Community | Email | 24/7 Phone | 
+```
+
+---
+
+### 8.3 實戰範例 2：動態繪製微服務架構圖
+
+```logo
+; 1. 繪製 API Gateway
+GOTO 1 10
+BOX "API Gateway" DOUBLE
+
+; 2. 向下畫分支連接線
+GOTO 2 1
+LINE 30
+
+; 3. 繪製後端服務
+GOTO 4 1
+BOX "Auth Service" ROUND
+
+GOTO 4 18
+BOX "Order Service" ROUND
+
+GOTO 4 35
+BOX "Payment Service" ROUND
+```
+
+---
+
+### 8.4 實戰範例 3：搭配 UNIX Pipe 進行命令行自動化
+
+`zago -e` 可以無縫嵌入 Shell 腳本與 Makefile 工作流。標準輸入（stdin）會直接流入 zago buffer，供 `BUFFERTEXT` 讀取並進行修飾排版：
+
+```sh
+# 範例：將系統資訊自動抓取並包覆在雙線 Unicode 方框中
+uname -a | zago -e '
+  MAKE "sys BUFFERTEXT
+  CLEARBUFFER
+  BOX (TRIM :sys) DOUBLE
+'
+```
+
+**終端機輸出結果：**
 ```text
 ╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
 ║ Darwin Mac 25.5.0 Darwin Kernel Version 25.5.0: Tue Jun  9 22:26:22 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8132 arm64 ║
 ╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+## 9. 附錄：經典海龜繪圖
+
+在純文字編輯器中，高階的 `BOX`、`LINE` 與 `TABLE` 指令能最快速地完成排版。但作為經典 LOGO 語言精神的延續，`zago` 依然完整保留了經典的**海龜幾何繪圖指令（Turtle Graphics）**。
+
+在海龜下筆（`PD`）狀態下移動，`zago` 會在游標路徑上自動繪製 ANSI 框線，並在交叉與轉角處進行**拓撲節點自動融合**：
+
+```text
+       ▲ SETH UP
+       │
+LT 90  │  RT 90
+◄──────┼──────► SETH RIGHT
+SETH   │
+LEFT   ▼ SETH DOWN
+```
+
+### 海龜指令集
+
+* **`PD` (Pen Down)**：下筆。移動時自動繪製框線。
+* **`PU` (Pen Up)**：提筆。移動時不繪製框線。
+* **`FD 步數` (Forward)**：依當前朝向前進指定字元步數。
+* **`BK 步數` (Back)**：依當前朝向後退。
+* **`RT 角度` (Right)**：順時針旋轉 90 度（90, 180, 270）。
+* **`LT 角度` (Left)**：逆時針旋轉 90 度。
+* **`SETH 方向` (Set Heading)**：直接設定朝向（`UP`, `DOWN`, `LEFT`, `RIGHT`）。
+
+### 海龜繪圖範例：階梯拓撲圖
+
+```logo
+; 使用海龜畫出連續的階梯幾何圖形
+PD
+REPEAT 4 [
+  FD 6 RT 90
+  FD 2 LT 90
+]
+PU
+```
+
+**繪製結果：**
+```text
+      ┌─────┐
+      │     │
+┌─────┘     └─────┐
+│                 │
 ```

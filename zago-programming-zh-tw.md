@@ -97,16 +97,25 @@ Editor LOGO 嚴格區分「寫入文件內容」與「狀態列提示」：
 * **`GOTO 行 欄`**：將游標精準移動到指定的行號與欄號（1-based）。
 * **`MOVE 方向 [步數]`**：相對移動游標（`UP`, `DOWN`, `LEFT`, `RIGHT`, `HOME`, `END`）。
 
-#### 支援的框線風格（Border Styles）
+#### 支援的基礎框線風格（Border Styles）
 | 風格關鍵字 | 範例 | 說明 |
 | :--- | :--- | :--- |
-| `SINGLE` | `┌───┐` | 預設單線 Unicode 框線 |
-| `DOUBLE` | `╔═══╗` | 雙線 Unicode 框線 |
-| `ROUND` | `╭───╮` | 圓角單線框線 |
-| `DOUBLE-ROUND` | `╭═══╮` | 圓角雙線框線 |
-| `HEAVY` | `┏━━━┓` | 粗線 Unicode 框線 |
-| `ASCII` | `+---+` | 純 ASCII 格式 |
-| `DASHED` | `┌┄┄┄┐` | 虛線框線（支援 `DOUBLE-DASH`, `TRIPLE-DASH`, `QUADRUPLE-DASH`） |
+| `SINGLE` | `┌───┐` | 預設單線 Unicode 框線（`─ │ ┌ ┐ └ ┘`） |
+| `HEAVY` | `┏━━━┓` | 粗線 Unicode 框線（`━ ┃ ┏ ┓ ┗ ┛`） |
+| `DOUBLE` | `╔═══╗` | 雙線 Unicode 框線（`═ ║ ╔ ╗ ╚ ╝`） |
+| `ASCII` | `+---+` | 純 ASCII 格式（`+ - \|`） |
+| `DOUBLE-DASH` / `HEAVY-DOUBLE-DASH` | `┌╌╌╌┐` | 二段細/粗虛線框線 |
+| `TRIPLE-DASH` / `HEAVY-TRIPLE-DASH` | `┌┄┄┄┐` | 三段細/粗虛線框線 |
+| `QUADRUPLE-DASH` / `HEAVY-QUADRUPLE-DASH` | `┌┈┈┈┐` | 四段細/粗虛線框線 |
+
+#### 圓角修飾參數（`ROUND` / `ROUNDED`）
+`ROUND` 是獨立的修飾參數，可與任何基礎框線風格組合使用：
+* `BOX 20 4 ROUND`（預設單線圓角 `╭ ╮ ╰ ╯`）
+* `BOX 20 4 DOUBLE ROUND`（雙線圓角）
+* `BOX 20 4 HEAVY ROUND`（粗線圓角）
+* `BOX 20 4 ASCII ROUND`（ASCII 圓角 `/ \ \ /`）
+* `BOX 20 4 TRIPLE-DASH ROUND`（三段虛線圓角）
+
 
 ### 2.3 Style DSL 簡寫語法
 

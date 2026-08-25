@@ -251,14 +251,16 @@ IF :count > 0 AND :name != "" [
 
 ### 4.2 基礎條件分支：`IF` 與 `IFELSE`
 
+在 `zago` 中，`IF` 同時支援單一區塊（條件成立時執行）與雙區塊（分別為條件成立與不成立時執行），其行為與 `IFELSE` 一致：
+
 ```logo
-; 單一條件
+; 1. 單一區塊：條件成立時執行
 IF :width > 40 [
-  SHOW "Width is very wide"
+  SHOW "Width is wide"
 ]
 
-; 二分條件分支
-IFELSE :env = "production" [
+; 2. 雙區塊：分別指定成立與不成立時執行的區塊（IF 與 IFELSE 皆支援）
+IF :env = "production" [
   BOX "PROD SERVER" HEAVY
 ] [
   BOX "DEV SERVER" ROUND
@@ -277,29 +279,30 @@ IFFALSE [ TYPE "FAIL" ]
 
 ### 4.4 條件列表：`COND`
 
-當有多個互斥條件需要依序比對時，使用 `COND` 比巢狀 `IFELSE` 更清晰：
+當有多個條件需要依序比對時，使用 `COND` 比巢狀 `IF` 更簡潔。各條件子句需以中括號包裹 `[ [ 條件 ] [ 動作 ] ]`，預設分支使用 `ELSE` 關鍵字：
 
 ```logo
 COND [
-  [ :level = 1 [ BOX "Junior" ROUND ] ]
-  [ :level = 2 [ BOX "Senior" SINGLE ] ]
-  [ :level = 3 [ BOX "Lead" HEAVY ] ]
-  [ "ELSE      [ BOX "Unknown" ASCII ] ]
+  [ [ :level = 1 ] [ BOX "Junior" ROUND ] ]
+  [ [ :level = 2 ] [ BOX "Senior" SINGLE ] ]
+  [ [ :level = 3 ] [ BOX "Lead" HEAVY ] ]
+  [ ELSE           [ BOX "Unknown" ASCII ] ]
 ]
 ```
 
-### 4.5 多分支選擇：`SWITCH`、`CASE` 與 `DEFAULT`
+### 4.5 多值匹配選擇：`CASE`
 
-針對單一變數的不同枚舉值進行分支匹配：
+針對單一目標值進行多選一分支匹配。比對清單中可列出多個可能的值，未匹配時進入 `ELSE` 預設分支：
 
 ```logo
-SWITCH :role [
-  [ "admin  [ TYPE "[Administrator Access Granted]" ] ]
-  [ "editor [ TYPE "[Editor Access Granted]" ] ]
-  [ "viewer [ TYPE "[Read-Only Access]" ] ]
-  [ DEFAULT [ TYPE "[Access Denied]" ] ]
+CASE :role [
+  [ ["admin"]           [ TYPE "[Administrator Access Granted]" ] ]
+  [ ["editor" "author"] [ TYPE "[Editor Access Granted]" ] ]
+  [ ["viewer"]          [ TYPE "[Read-Only Access]" ] ]
+  [ ELSE                [ TYPE "[Access Denied]" ] ]
 ]
 ```
+
 
 ---
 

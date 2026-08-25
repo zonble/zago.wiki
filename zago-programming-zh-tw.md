@@ -292,16 +292,26 @@ COND [
 
 ### 4.5 多值匹配選擇：`CASE`
 
-針對單一目標值進行多選一分支匹配。比對清單中可列出多個可能的值，未匹配時進入 `ELSE` 預設分支：
+針對單一目標值進行多選一分支比對。每個子句的第一項為**匹配值清單** `[ 值1 值2 ... ]`（清單內元素以空白分隔），若匹配成功則執行對應的動作區塊；若皆未匹配則進入 `ELSE` 預設分支：
 
 ```logo
+; 範例 1：角色權限匹配（支援單一或多個候選值）
 CASE :role [
-  [ ["admin"]           [ TYPE "[Administrator Access Granted]" ] ]
-  [ ["editor" "author"] [ TYPE "[Editor Access Granted]" ] ]
-  [ ["viewer"]          [ TYPE "[Read-Only Access]" ] ]
-  [ ELSE                [ TYPE "[Access Denied]" ] ]
+  [ [ "admin ]            [ TYPE "[Administrator Access Granted]" ] ]
+  [ [ "editor "author ]   [ TYPE "[Editor Access Granted]" ] ]
+  [ [ "viewer "guest ]    [ TYPE "[Read-Only Access]" ] ]
+  [ ELSE                  [ TYPE "[Access Denied]" ] ]
+]
+
+; 範例 2：HTTP 狀態碼分類
+CASE :statusCode [
+  [ [ 200 201 204 ]       [ BOX "Success" ROUND ] ]
+  [ [ 400 401 403 404 ]   [ BOX "Client Error" SINGLE ] ]
+  [ [ 500 502 503 ]       [ BOX "Server Error" HEAVY ] ]
+  [ ELSE                  [ BOX "Unknown Status" ASCII ] ]
 ]
 ```
+
 
 
 ---

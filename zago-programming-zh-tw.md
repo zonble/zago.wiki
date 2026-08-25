@@ -14,7 +14,7 @@
 3. [變數、字串與算術運算](#3-變數字串與算術運算)
 4. [流程控制與條件判斷](#4-流程控制與條件判斷)
 5. [迴圈與重複迭代](#5-迴圈與重複迭代)
-6. [清單資料結構與高階函式](#6-清單資料結構與高階函式)
+6. [清單與屬性清單 Plist](#6-清單與屬性清單-plist)
 7. [自訂程序與模組化](#7-自訂程序與模組化)
 8. [編輯器 Buffer 整合與 UNIX Pipe 實戰](#8-編輯器-buffer-整合與-unix-pipe-實戰)
 9. [附錄：經典海龜繪圖](#9-附錄經典海龜繪圖)
@@ -378,9 +378,10 @@ FOREACH ["Planning" "Development" "Testing" "Deploy"] [
 
 ---
 
-## 6. 清單資料結構與高階函式
+## 6. 清單與屬性清單 Plist
 
-清單（List）是 Editor LOGO 的主要複合資料結構，使用中括號 `[ ... ]` 包裹。
+清單（List）與屬性清單（Property List）是 Editor LOGO 中處理多筆與鍵值資料的複合資料結構。
+
 
 ### 6.1 清單基礎操作
 
@@ -430,7 +431,41 @@ SHOW SORT [42 10 99 5 23]            ; 顯示 [5 10 23 42 99]
 SHOW SORT DESC ["Banana" "Apple" "Cherry"] ; 顯示 [Cherry Banana Apple]
 ```
 
+### 6.3 屬性清單（Property Lists / Plist 鍵值表）
+
+Property List 是 LOGO 中用於管理「鍵值關聯（Key-Value pairs）」的資料結構（類似字典 Dictionary 或物件 Object）。每個屬性清單具備一個全域名稱，內部可儲存多個屬性名稱與對應的值：
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`PPROP plistName propName value`** | 設定指定 Plist 的屬性值 (Put Property) | `PPROP "server "host "127.0.0.1"` |
+| **`GPROP plistName propName`** | 讀取屬性值 (Get Property)，不存在時回傳 `[]` | `GPROP "server "host` |
+| **`REMPROP plistName propName`** | 移除指定屬性 (Remove Property) | `REMPROP "server "tempKey` |
+| **`PLIST plistName`**（或 `PROPLIST`） | 取得該 Plist 的所有鍵值項目（回傳清單） | `PLIST "server` |
+| **`PLISTS`**（或 `PROPLISTS`） | 列出目前所有已存在的 Plist 名稱 | `PLISTS` |
+
+#### Plist 實戰範例：管理服務配置並繪製資訊卡片
+```logo
+; 1. 寫入服務設定
+PPROP "app "name "Payment Gateway"
+PPROP "app "host "api.payment.internal"
+PPROP "app "port 8443
+PPROP "app "status "Healthy"
+
+; 2. 讀取特定欄位
+MAKE "name   GPROP "app "name
+MAKE "host   GPROP "app "host
+MAKE "port   GPROP "app "port
+MAKE "status GPROP "app "status
+
+; 3. 繪製服務狀態資訊框
+BOX (WORD :name " (" :status ")") ROUND
+MOVE DOWN
+TYPE "  Endpoint: https://" TYPE :host TYPE ":" TYPE :port
+MOVE HOME MOVE UP 1
+```
+
 ---
+
 
 ## 7. 自訂程序與模組化
 

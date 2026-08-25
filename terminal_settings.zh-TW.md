@@ -112,6 +112,28 @@ tmux、screen 和 SSH 通常只會轉送外層終端機收到的位元組，不�
 Alt／Meta。請先確認最外層終端機能送出 ESC prefix，再檢查 tmux 或 screen
 是否有自訂設定攔截 Alt 快捷鍵。
 
+### Zellij
+
+Zellij 預設使用 `Ctrl + <key>` 進入各操作模式（例如 `Ctrl+S` 進入 Scroll 模式、`Ctrl+O` 進入 Session 模式、`Ctrl+P` 進入 Pane 模式、`Ctrl+N` 進入 Resize 模式、`Ctrl+Q` 退出等），並且使用 `Alt + <key>` 進行快速切換（例如 `Alt+N`/`Alt+P` 切換窗格、`Alt+F` 浮動視窗）。這會與 zago 的 Nano 相容鍵位（如 `Ctrl+S` 存檔、`Ctrl+O` 寫入、`Ctrl+P`/`Ctrl+N` 游標移動、`Alt+N`/`Alt+P` 搜尋跳轉）產生嚴重衝突。
+
+在 Zellij 中搭配 zago 使用，有以下幾種解決方案：
+
+1. **使用 Locked 模式（推薦）**：
+   - **手動切換**：在 Zellij 中按下 `Ctrl+G` 即可進入 **Locked Mode**。在鎖定模式下，除了 `Ctrl+G`（解鎖）之外，所有 `Ctrl` 與 `Alt` 快捷鍵都會直接透通送給 zago。
+   - **預設啟動為 Locked 模式**：在 Zellij 設定檔（`~/.config/zellij/config.kdl`）中加入：
+     ```kdl
+     default_mode "locked"
+     ```
+   - *提示*：在 zago 中若要取消選取或取消 Prompt 對話框，請使用 `Esc` 鍵，避免使用 `Ctrl+G` 導致觸發 Zellij 解鎖。
+
+2. **使用 tmux 鍵位模式（Prefix 模式）**：
+   - Zellij 支援 tmux 模式，將所有視窗與分頁操作統一改由前綴鍵（Prefix，例如 `Ctrl+B`）觸發，徹底釋放日常的 `Ctrl` 與 `Alt` 鍵。
+   - 可在 Zellij 設定檔中解除衝突快捷鍵的綁定或套用 tmux 鍵位配置。
+
+3. **改用 Function Keys（功能鍵）**：
+   - zago 支援與 Nano 相同的 F1～F12 功能鍵，例如 `F2`（存檔並離開）、`F3`（寫入檔案）、`F6`（搜尋）、`F7`（表格模式）、`F8`（Canvas 模式）、`F9`/`F10`（剪下/貼上），這些按鍵不會被 Zellij 預設鍵位攔截。
+
+
 ## 測試 Alt／Meta
 
 執行：

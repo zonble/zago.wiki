@@ -432,7 +432,35 @@ SHOW RSEQ 0 1 5              ; 顯示 [0 0.25 0.5 0.75 1]
 ```
 
 
-### 6.2 函數式高階函式 (Higher-Order Functions)
+### 6.2 陣列與多維陣列 (Arrays & Multi-dimensional Arrays)
+
+除了動態長度的清單（List）外，`zago` 亦支援固定大小且支援隨機存取的**一維陣列（Array，以 `{ ... }` 表示）** 與 **多維網格陣列（MDArray，以 `{{...} {...}}` 表示）**。
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`ARRAY 大小`** | 建立指定大小的一維陣列（預設為空字串） | `MAKE "arr ARRAY 3` $\rightarrow$ `{"" "" ""}` |
+| **`MDARRAY 空間清單`** | 建立多維巢狀陣列（如 3x3 網格） | `MAKE "grid MDARRAY [3 3]` |
+| **`SETITEM 索引 "變數名 數值`** | 就地更新陣列（或字串/清單）指定索引的值（1-based） | `SETITEM 2 "arr "Updated` |
+| **`ITEM 索引 陣列`** | 讀取陣列指定索引的值（1-based） | `ITEM 2 :arr` |
+| **`MDSETITEM [座標] "變數名 數值`** | 就地更新多維陣列指定座標的值 | `MDSETITEM [2 1] "grid 99` |
+| **`MDITEM [座標] 陣列`** | 讀取多維陣列指定座標的值 | `MDITEM [2 1] :grid` |
+| **`LISTTOARRAY 清單`** | 將動態清單轉換為一維陣列 | `LISTTOARRAY [A B C]` $\rightarrow$ `{A B C}` |
+| **`ARRAYTOLIST 陣列`** | 將陣列轉換為動態清單 | `ARRAYTOLIST {A B C}` $\rightarrow$ `[A B C]` |
+
+#### 陣列實戰範例：建立與修改 2D 矩陣
+```logo
+; 1. 定義 2x2 矩陣
+MAKE "matrix {{10 20} {30 40}}
+
+; 2. 更新第 2 列第 1 欄的元素 (將 30 替換為 99)
+MDSETITEM [2 1] "matrix 99
+
+; 3. 讀取座標 [2 1] 元素
+SHOW MDITEM [2 1] :matrix        ; 顯示 99
+SHOW :matrix                     ; 顯示 {{10 20} {99 40}}
+```
+
+### 6.3 函數式高階函式 (Higher-Order Functions)
 
 #### 1. `MAP template list` (映射轉換)
 對清單中的每一項元素套用運算（`?` 代表當前元素）：
@@ -464,7 +492,8 @@ SHOW SORT [42 10 99 5 23]            ; 顯示 [5 10 23 42 99]
 SHOW SORT DESC ["Banana" "Apple" "Cherry"] ; 顯示 [Cherry Banana Apple]
 ```
 
-### 6.3 屬性清單（Property Lists / Plist 鍵值表）
+### 6.4 屬性清單（Property Lists / Plist 鍵值表）
+
 
 Property List 是 LOGO 中用於管理「鍵值關聯（Key-Value pairs）」的資料結構（類似字典 Dictionary 或物件 Object）。每個屬性清單具備一個全域名稱，內部可儲存多個屬性名稱與對應的值：
 

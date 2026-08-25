@@ -201,29 +201,52 @@ LOGO 提供了三種靈活的字串表示方式：
 2. **完整雙引號字串**：含有空白或特殊符號的字串使用雙引號包覆（例如 `"Hello World"`）。
 3. **裸單字 (Bare Words)**：在指令參數中，未加引號的單詞會自動視為字串常數（例如 `GOTO 10 5`、`BOX Title DOUBLE`）。
 
-### 3.3 字串處理函式
+### 3.3 字串與字元處理函式
 
-```logo
-; 1. 字串串接 (WORD)
-MAKE "full (WORD "Hello " " " "World!")
-SHOW :full                       ; 顯示 Hello World!
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`WORD 字串1 字串2 ...`** | 串接多個字串 | `WORD "Hello "World` $\rightarrow$ `HelloWorld` |
+| **`COUNT 字串或清單`** | 取得字串長度或清單元素個數 | `COUNT "zago` $\rightarrow$ `4` |
+| **`ITEM 索引 字串或清單`** | 取得指定索引的字元或清單項目（1-based） | `ITEM 2 "zago` $\rightarrow$ `a` |
+| **`MEMBER 目標 字串或清單`** | 取得自目標首次出現起算的子字串或子清單 | `MEMBER "b "abcdef` $\rightarrow$ `bcdef`<br>`MEMBER 3 [1 2 3 4 5]` $\rightarrow$ `[3 4 5]` |
+| **`ASCII 字元`**（別名 `ORD`） | 取得字元對應的 ASCII / Unicode Code Point 整數值 | `ASCII "A` $\rightarrow$ `65` |
+| **`CHAR 數值`**（別名 `CHR`） | 依 Unicode Code Point 整數值回傳對應字元 | `CHAR 65` $\rightarrow$ `A` |
+| **`SUBSTRING 字串 起始 長度`** | 擷取子字串（1-based） | `SUBSTRING "abcdef" 2 3` $\rightarrow$ `bcd` |
+| **`TRIM 字串`** | 去除字串前後的多餘空白與換行 | `TRIM "  hello  "` $\rightarrow$ `hello` |
+| **`UPPERCASE 字串`** / **`LOWERCASE 字串`** | 英文字串大小寫轉換 | `UPPERCASE "zago` $\rightarrow$ `ZAGO`<br>`LOWERCASE "ZAGO` $\rightarrow$ `zago` |
+| **`STANDOUT 字串`** | 以終端機 ANSI 反白反顯（Reverse video）效果包覆字串 | `STANDOUT "Alert"` |
 
-; 2. 長度與字元擷取 (COUNT / ITEM)
-SHOW COUNT "zago                 ; 顯示 4
-SHOW ITEM 2 "zago                ; 顯示 a
+---
 
-; 3. 取子字串 (SUBSTRING)
-SHOW SUBSTRING "abcdef" 2 4      ; 顯示 bcd (從第 2 個字元起取 3 個字元)
+### 3.4 語系轉換與 CJK 排版 (ICU Transliteration & CJK Spacing)
 
-; 4. 去除首尾空白 (TRIM)
-SHOW TRIM "  spaced text  "      ; 顯示 "spaced text"
+`zago` 內建 ICU Transliteration 引擎與中文排版規範處理：
 
-; 5. 大小寫轉換 (UPPERCASE / LOWERCASE)
-SHOW UPPERCASE "zago"            ; 顯示 ZAGO
-SHOW LOWERCASE "ZAGO"            ; 顯示 zago
-```
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`TRANSLIT 規則 字串`**（別名 `TRANSFORM`） | 套用 ICU 轉換規則（如字型、大小寫、假名轉換） | `TRANSLIT "Traditional-Simplified "繁體` $\rightarrow$ `繁体`<br>`TRANSLIT "Fullwidth-Halfwidth "１２３` $\rightarrow$ `123` |
+| **`TOHANS 字串`**（別名 `TRANSFORM.TOHANS`） | 繁體中文轉簡體中文 | `TOHANS "繁體中文"` $\rightarrow$ `繁体中文` |
+| **`TOHANT 字串`**（別名 `TRANSFORM.TOHANT`） | 簡體中文轉繁體中文 | `TOHANT "简体中文"` $\rightarrow$ `簡體中文` |
+| **`TOLATIN 字串`**（別名 `TRANSFORM.TOLATIN`） | 中文/日文漢字轉拉丁羅馬拼音 | `TOLATIN "台北"` $\rightarrow$ `tái běi` |
+| **`TOHIRAGANA 字串`** / **`TOKATAKANA 字串`** | 日文假名互相轉換（片假名轉平假名 / 平假名轉片假名） | `TOHIRAGANA "カタカナ"` $\rightarrow$ `かたかな`<br>`TOKATAKANA "ひらがな"` $\rightarrow$ `ヒラガナ` |
+| **`TOROMAJI 字串`**（別名 `TRANSFORM.TOROMAJI`） | 日文假名轉羅馬字拼音 | `TOROMAJI "とうきょう"` $\rightarrow$ `tōkyō` |
+| **`SPACING.CJK 字串`** | 依中文文案排版指針在 CJK 漢字與英數字間自動插入半形空格 | `SPACING.CJK "使用Zago編輯器"` $\rightarrow$ `使用 Zago 編輯器` |
 
-### 3.4 算術運算與數學函式
+---
+
+### 3.5 文字統計與字元計數函式 (Text Statistics)
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`CHARCOUNT 字串`** | 計算 Unicode Grapheme Cluster 完整字元數 | `CHARCOUNT "Hello 世界 🚀"` $\rightarrow$ `10` |
+| **`CHARCOUNT.CJK 字串`** | 計算字串中的 CJK 漢字個數 | `CHARCOUNT.CJK "Hello 世界 🚀"` $\rightarrow$ `2` |
+| **`CHARCOUNT.WORDS 字串`** | 計算自然語言單詞數（Word Count） | `CHARCOUNT.WORDS "Quick brown fox"` $\rightarrow$ `3` |
+| **`CHARCOUNT.EMOJI 字串`** | 計算字串中的 Emoji 表情圖示數量 | `CHARCOUNT.EMOJI "🚀✨🎉"` $\rightarrow$ `3` |
+| **`CHARCOUNT.LINES 字串`** | 計算多行字串的總行數 | `CHARCOUNT.LINES :content` |
+
+---
+
+### 3.6 算術運算與數學函式
 
 * **算術運算子**：`+`, `-`, `*`, `/`, `%`（取餘數）, `^`（次方）。
 * **數學函式**：`SQRT`（開根號）, `ABS`（絕對值）, `ROUND`（四捨五入）, `SIN`, `COS`, `TAN`。
@@ -233,6 +256,7 @@ MAKE "radius 5
 MAKE "area 3.14159 * (:radius ^ 2)
 SHOW (WORD "Area: " :area)
 ```
+
 
 ---
 

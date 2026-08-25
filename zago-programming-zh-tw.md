@@ -331,29 +331,53 @@ REPEAT 5 [
 ]
 ```
 
-### 5.2 條件迴圈：`WHILE` 與 `UNTIL`
+### 5.2 條件迴圈：`WHILE`、`UNTIL` 與 `DO.WHILE`、`DO.UNTIL`
 
-* `WHILE [ 條件 ] [ 區塊 ]`：當條件為真時持續執行。
-* `UNTIL [ 條件 ] [ 區塊 ]`：當條件為真時終止。
+`zago` 支援前置條件檢查與後置條件檢查兩組迴圈指令：
+
+* **前置條件檢查（先判斷再執行）**：
+  * **`WHILE [ 條件 ] [ 區塊 ]`**：當條件為真時持續執行。
+  * **`UNTIL [ 條件 ] [ 區塊 ]`**：當條件為假時持續執行，直到條件為真時終止。
+* **後置條件檢查（先執行一次再判斷）**：
+  * **`DO.WHILE [ 區塊 ] [ 條件 ]`**：先執行一次區塊，當條件為真時繼續重複。
+  * **`DO.UNTIL [ 區塊 ] [ 條件 ]`**：先執行一次區塊，直到條件為真時終止。
 
 ```logo
+; 1. WHILE 範例
 MAKE "n 1
 WHILE [ :n <= 4 ] [
   BOX (WORD "Stage " :n) ROUND
   MOVE DOWN LINE 2 MOVE LEFT 2 MOVE UP 1
   MAKE "n :n + 1
 ]
+
+; 2. DO.WHILE 範例（先執行一次區塊，再檢查條件）
+MAKE "x 3
+DO.WHILE [
+  TYPE :x TYPE " "
+  MAKE "x :x - 1
+] [ :x > 0 ]
+; 輸出：3 2 1
 ```
 
 ### 5.3 範圍迴圈：`FOR` 與 `DOTIMES`
 
-* **`FOR [變數 起始 結束 步長] [ 區塊 ]`**：
+* **`FOR [變數 起始 結束 [步長]] [ 區塊 ]`**：
+  步長為選填（預設為 1 或自動遞減）：
   ```logo
+  ; 1. 預設步長 1
+  FOR [i 1 5] [
+    TYPE :i TYPE " "
+  ]
+  ; 輸出：1 2 3 4 5
+
+  ; 2. 自訂步長 10
   FOR [i 10 50 10] [
     TYPE :i TYPE " "
   ]
   ; 輸出：10 20 30 40 50
   ```
+
 * **`DOTIMES [變數 次數] [ 區塊 ]`**（從 0 迭代至 次數 - 1）：
   ```logo
   DOTIMES [i 3] [
@@ -372,6 +396,7 @@ FOREACH ["Planning" "Development" "Testing" "Deploy"] [
   TYPE "  -->  "
 ]
 ```
+
 
 > [!IMPORTANT]
 > **安全防護機制**：為了防止死迴圈或遞迴爆炸導致編輯器凍結，`zago` 內建兩大安全保護：

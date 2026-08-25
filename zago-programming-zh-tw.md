@@ -1,8 +1,9 @@
 # zago programming
 
-`zago` 內建了一套完整、現代化的 **Editor LOGO** 直譯語言。它將 1960 年代經典的 LOGO 語法，與 21 世紀終端機純文字排版、Markdown 寫作、ASCII 框線繪圖及 UNIX 命令行管線（Pipeline）完美結合。
+`zago` 內建了一套以 LOGO 方言為基礎的直譯語言 **Editor LOGO**，主要用於終端機純文字排版、ASCII 框線繪圖、文字處理巨集，以及搭配 UNIX 命令行管線（Pipeline）進行批次處理。
 
-無論您是想用簡潔的命令繪製漂亮的架構圖、在編輯器中一鍵執行文字處理巨集，還是透過 Shell 腳本批次生成 Markdown 表格，Editor LOGO 都能以高度可讀、接近自然語言的語法助您達成目標。
+您可以透過簡單的指令繪製架構圖、在編輯器中執行文字轉換，或透過 Shell 腳本生成 Markdown 格式的內容。
+
 
 ---
 
@@ -305,7 +306,7 @@ FOREACH ["Planning" "Development" "Testing" "Deploy"] [
 
 ## 6. 清單資料結構與高階函式
 
-清單（List）是 Editor LOGO 最強大的複合資料結構，使用中括號 `[ ... ]` 包裹。
+清單（List）是 Editor LOGO 的主要複合資料結構，使用中括號 `[ ... ]` 包裹。
 
 ### 6.1 清單基礎操作
 
@@ -506,7 +507,7 @@ BOX "Payment Service" ROUND
 
 ### 8.4 實戰範例 3：搭配 UNIX Pipe 進行命令行自動化
 
-`zago -e` 可以無縫嵌入 Shell 腳本與 Makefile 工作流。標準輸入（stdin）會直接流入 zago buffer，供 `BUFFERTEXT` 讀取並進行修飾排版：
+`zago -e` 可以搭配 Shell 腳本或 Makefile 使用。標準輸入（stdin）會直接流入 zago buffer，供 `BUFFERTEXT` 讀取並進行處理：
 
 ```sh
 # 範例：將系統資訊自動抓取並包覆在雙線 Unicode 方框中
@@ -528,7 +529,8 @@ uname -a | zago -e '
 
 ## 9. 附錄：經典海龜繪圖
 
-在純文字編輯器中，高階的 `BOX`、`LINE` 與 `TABLE` 指令能最快速地完成排版。但作為經典 LOGO 語言精神的延續，`zago` 依然完整保留了經典的**海龜幾何繪圖指令（Turtle Graphics）**。
+在純文字編輯器中，直接使用 `BOX`、`LINE` 與 `TABLE` 等指令通常較為方便。不過為了延續經典 LOGO 語言的精神，`zago` 也保留了**海龜幾何繪圖指令（Turtle Graphics）**。
+
 
 在海龜下筆（`PD`）狀態下移動，`zago` 會在游標路徑上自動繪製 ANSI 框線，並在交叉與轉角處進行**拓撲節點自動融合**：
 

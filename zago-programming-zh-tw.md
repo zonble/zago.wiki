@@ -16,8 +16,10 @@
 5. [迴圈與重複迭代](#5-迴圈與重複迭代)
 6. [清單與屬性清單 Plist](#6-清單與屬性清單-plist)
 7. [自訂程序與模組化](#7-自訂程序與模組化)
-8. [編輯器 Buffer 整合與 UNIX Pipe 實戰](#8-編輯器-buffer-整合與-unix-pipe-實戰)
-9. [附錄：經典海龜繪圖](#9-附錄經典海龜繪圖)
+8. [格式化、度量衡與資料工具](#8-格式化度量衡與資料工具)
+9. [編輯器 Buffer 整合與 UNIX Pipe 實戰](#9-編輯器-buffer-整合與-unix-pipe-實戰)
+10. [附錄：經典海龜繪圖](#10-附錄經典海龜繪圖)
+
 
 ---
 
@@ -533,9 +535,77 @@ bind alt-b logo: HEADING_BOX "Service"
 
 ---
 
-## 8. 編輯器 Buffer 整合與 UNIX Pipe 實戰
+## 8. 格式化、度量衡與資料工具
 
-### 8.1 編輯器狀態與游標查詢指令
+`zago` 內建了豐富的現代資料處理工具箱，涵蓋在地化格式化、物理單位度量衡計算、智慧資料偵測、UUID 生成以及編解碼與雜湊運算。
+
+### 8.1 在地化格式化套件 (Formatting Suite)
+
+| 指令 | 說明與參數 | 範例 |
+| :--- | :--- | :--- |
+| **`FORMAT.NUMBER num [style] [locale] [currency] [precision]`** | 格式化數值（支援貨幣、百分比、中文大寫財務金額、羅馬數字） | `FORMAT.NUMBER 10050208 "financial` $\rightarrow$ `壹仟零伍萬零貳佰零捌`<br>`FORMAT.NUMBER 1234.5 "currency "en_US "USD` $\rightarrow$ `$1,234.50` |
+| **`FORMAT.LIST list [type] [locale]`** | 將清單轉為自然語言連接字串（`and`, `or`, `unit`） | `FORMAT.LIST [A B C] "and "en_US` $\rightarrow$ `A, B, and C` |
+| **`FORMAT.RELATIVETIME value [unit] [locale]`** | 格式化相對時間描述 | `FORMAT.RELATIVETIME -2 "hour "zh_TW` $\rightarrow$ `2小時前` |
+| **`FORMAT.BYTES bytes [style] [locale]`** | 將位元組數轉為易讀檔案大小（`KB`, `MB`, `GB`） | `FORMAT.BYTES 1048576` $\rightarrow$ `1 MB` |
+| **`FORMAT.NAME components [style] [locale]`** | 格式化人名組件（支援 short, medium, long, abbreviated） | `FORMAT.NAME "Arthur "Conan "Doyle "long` $\rightarrow$ `Arthur Conan Doyle`<br>`FORMAT.NAME "Steve "Jobs "abbreviated` $\rightarrow$ `S. Jobs` |
+| **`CONVERT.CALENDAR dateStr [fromCal] [toCal]`** | 轉換日期曆法（公曆、農曆、民國曆、伊斯蘭曆等） | `CONVERT.CALENDAR "2026-12-31 "gregorian "roc` |
+
+---
+
+### 8.2 物理單位轉換與度量衡計算 (Measurement Suite)
+
+支援長度、質量、溫度、面積、體積、速度、時間、壓力、能量等 22 種物理維度的單位轉換、四則運算與在地化自動縮放：
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`CONVERT.MEASURE val fromUnit [toUnit]`** | 在相容單位間進行數值轉換 | `CONVERT.MEASURE 100 "c "f` $\rightarrow$ `212`<br>`CONVERT.MEASURE 1000 "m "km` $\rightarrow$ `1` |
+| **`FORMAT.MEASURE val unit [style] [locale] [naturalScale]`** | 在地化物理單位顯示（支援自動進位縮放） | `FORMAT.MEASURE 1500 "m "long "zh_TW "true` $\rightarrow$ `1.5公里` |
+| **`MEASURE.ADD val1 unit1 val2 unit2 [targetUnit]`** | 跨單位加法運算 | `MEASURE.ADD 1 "km 300 "m "m` $\rightarrow$ `[1300 m]` |
+| **`MEASURE.SUB val1 unit1 val2 unit2 [targetUnit]`** | 跨單位減法運算 | `MEASURE.SUB 1 "hr 15 "min "min` $\rightarrow$ `[45 min]` |
+| **`MEASURE.SCALE val unit factor`** | 乘上倍率縮放度量衡 | `MEASURE.SCALE 2.5 "km 3` $\rightarrow$ `[7.5 km]` |
+| **`MEASURE.EQUAL? val1 unit1 val2 unit2`** | 比較兩度量衡物理量是否相等 | `MEASURE.EQUAL? 1000 "m 1 "km` $\rightarrow$ `true` |
+| **`MEASURE.LESS?` / `MEASURE.GREATER?`** | 比較度量衡大小 | `MEASURE.GREATER? 1500 "m 1 "km` $\rightarrow$ `true` |
+| **`MEASURE.MIN` / `MEASURE.MAX`** | 取得兩度量衡中的極小 / 極大值 | `MEASURE.MIN 500 "m 1 "km` $\rightarrow$ `[500 m]` |
+
+---
+
+### 8.3 智慧資料偵測 (Data Detection)
+
+可從長篇非結構化純文字中，自動辨識並萃取結構化資料清單：
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`DETECT.URL text`** | 偵測並萃取文字中的網址 URL 清單 | `DETECT.URL "Visit https://zago.dev today"` $\rightarrow$ `[https://zago.dev]` |
+| **`DETECT.EMAIL text`** | 偵測並萃取電子郵件信箱清單 | `DETECT.EMAIL "Mail team@example.com"` $\rightarrow$ `[team@example.com]` |
+| **`DETECT.PHONE text`** | 偵測並萃取電話號碼清單 | `DETECT.PHONE "Call 555-123-4567"` $\rightarrow$ `[555-123-4567]` |
+| **`DETECT.DATE text`** | 偵測並萃取日期與時間清單 | `DETECT.DATE "Release on August 25, 2026"` $\rightarrow$ `[August 25, 2026]` |
+| **`DETECT.ADDRESS text`** | 偵測並萃取實體郵政地址清單 | `DETECT.ADDRESS "1600 Pennsylvania Ave"` |
+
+---
+
+### 8.4 識別碼、編解碼與雜湊 (UUID, Codecs & Hashes)
+
+| 指令 | 說明 | 範例 |
+| :--- | :--- | :--- |
+| **`UUID [flavor]`** | 產生唯一識別碼（支援 `v4`, `v7`, `nil`, `short`） | `UUID "v7` $\rightarrow$ `018f4a3c-...`<br>`UUID "nil` $\rightarrow$ `00000000-0000-...` |
+| **`UUID? string`** | 驗證字串是否為合法的 UUID 格式 | `UUID? "f47ac10b-58cc-4372-a567-0e02b2c3d479` $\rightarrow$ `true` |
+| **`UUID.TIME uuidV7`** | 從 UUID v7 識別碼中萃取 ISO8601 時間戳記 | `UUID.TIME (UUID "v7)` |
+| **`BASE64.ENCODE text`** | 將 UTF-8 字串編碼為 Base64 格式 | `BASE64.ENCODE "Hello` $\rightarrow$ `SGVsbG8=` |
+| **`BASE64.DECODE b64`** | 將 Base64 字串解碼回原始文字 | `BASE64.DECODE "SGVsbG8=` $\rightarrow$ `Hello` |
+| **`BASE64? string`** | 檢查字串是否為合法的 Base64 格式 | `BASE64? "SGVsbG8=` $\rightarrow$ `true` |
+| **`URL.ENCODE text`** | 將文字進行 URL 百分比編碼（Percent-encoding） | `URL.ENCODE "你好` $\rightarrow$ `%E4%BD%A0%E5%A5%BD` |
+| **`URL.DECODE urlText`** | 解碼 URL 百分比編碼字串 | `URL.DECODE "%E4%BD%A0%E5%A5%BD` $\rightarrow$ `你好` |
+| **`HEX.ENCODE val`** | 將整數轉為 0x 格式或將文字轉為十六進位 Byte 碼 | `HEX.ENCODE 255` $\rightarrow$ `0xFF`<br>`HEX.ENCODE "abc` $\rightarrow$ `616263` |
+| **`HEX.DECODE hexStr`** | 將十六進位字串還原為整數或原始文字 | `HEX.DECODE "0xFF` $\rightarrow$ `255`<br>`HEX.DECODE "616263` $\rightarrow$ `abc` |
+| **`HASH.SHA256 text`** | 計算文字的 64 位元 SHA-256 雜湊摘要 | `HASH.SHA256 "zago` $\rightarrow$ `a8c9c415...` |
+| **`HASH.SHA1 text`** | 計算文字的 40 位元 SHA-1 雜湊摘要 | `HASH.SHA1 "zago` |
+| **`HASH.MD5 text`** | 計算文字的 32 位元 MD5 雜湊摘要 | `HASH.MD5 "zago` |
+
+---
+
+## 9. 編輯器 Buffer 整合與 UNIX Pipe 實戰
+
+### 9.1 編輯器狀態與游標查詢指令
 
 | 指令 | 說明 | 範例 |
 | :--- | :--- | :--- |
@@ -551,7 +621,7 @@ bind alt-b logo: HEADING_BOX "Service"
 
 ---
 
-### 8.2 實戰範例 1：自動生成 Markdown 比較表格
+### 9.2 實戰範例 1：自動生成 Markdown 比較表格
 
 ```logo
 MAKE "headers ["Feature" "Basic Plan" "Pro Plan" "Enterprise"]
@@ -590,7 +660,7 @@ PRINT_MD_ROW :row3
 
 ---
 
-### 8.3 實戰範例 2：動態繪製微服務架構圖
+### 9.3 實戰範例 2：動態繪製微服務架構圖
 
 ```logo
 ; 1. 繪製 API Gateway
@@ -614,7 +684,7 @@ BOX "Payment Service" ROUND
 
 ---
 
-### 8.4 實戰範例 3：搭配 UNIX Pipe 進行命令行自動化
+### 9.4 實戰範例 3：搭配 UNIX Pipe 進行命令行自動化
 
 `zago -e` 可以搭配 Shell 腳本或 Makefile 使用。標準輸入（stdin）會直接流入 zago buffer，供 `BUFFERTEXT` 讀取並進行處理：
 
@@ -636,7 +706,8 @@ uname -a | zago -e '
 
 ---
 
-## 9. 附錄：經典海龜繪圖
+## 10. 附錄：經典海龜繪圖
+
 
 在純文字編輯器中，直接使用 `BOX`、`LINE` 與 `TABLE` 等指令通常較為方便。不過為了延續經典 LOGO 語言的精神，`zago` 也保留了**海龜幾何繪圖指令（Turtle Graphics）**。
 

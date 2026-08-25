@@ -422,9 +422,15 @@ SHOW BUTLAST :fruits         ; 簡寫 BL，顯示 [Apple Banana Cherry]
 SHOW ITEM 3 :fruits          ; 顯示 Cherry
 SHOW COUNT :fruits           ; 顯示 4
 
-; 快速產生連續數字清單 (ISEQ 或 RANGE)
+; 快速產生整數數列清單 (ISEQ / RANGE)
 SHOW ISEQ 1 5                ; 顯示 [1 2 3 4 5]
+SHOW ISEQ 5 1                ; 自動反向，顯示 [5 4 3 2 1]
+SHOW (ISEQ 10 50 10)         ; 自訂步長 10，顯示 [10 20 30 40 50]
+
+; 產生實數等分數列清單 (RSEQ 起始 結束 個數)
+SHOW RSEQ 0 1 5              ; 顯示 [0 0.25 0.5 0.75 1]
 ```
+
 
 ### 6.2 函數式高階函式 (Higher-Order Functions)
 
